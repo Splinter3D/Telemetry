@@ -7,7 +7,7 @@
 
 services:
   db:
-    image: postgres:19-alpine
+    image: postgres:17-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: telemetry
