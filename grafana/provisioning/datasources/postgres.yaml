@@ -1,0 +1,18 @@
+apiVersion: 1
+
+datasources:
+  - name: Splinter3D telemetry
+    uid: splinter3d-pg
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: db:5432
+    user: grafana_reader
+    isDefault: true
+    editable: false
+    jsonData:
+      database: telemetry
+      sslmode: disable
+      postgresVersion: 1700
+      timescaledb: false
+    secureJsonData:
+      password: $GRAFANA_DB_PASSWORD

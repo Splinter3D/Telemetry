@@ -1,0 +1,853 @@
+{
+  "uid": "splinter3d-perf",
+  "title": "Splinter3D performance",
+  "tags": [
+    "splinter3d"
+  ],
+  "timezone": "utc",
+  "editable": false,
+  "time": {
+    "from": "now-90d",
+    "to": "now"
+  },
+  "refresh": "",
+  "schemaVersion": 39,
+  "graphTooltip": 1,
+  "description": "Opt-in performance telemetry from Splinter3D: anonymous (no install id), dates rounded to the day. Privacy: /privacy",
+  "links": [
+    {
+      "title": "Privacy",
+      "type": "link",
+      "url": "/privacy/",
+      "targetBlank": false,
+      "icon": "info"
+    },
+    {
+      "title": "splinter3d.com",
+      "type": "link",
+      "url": "https://splinter3d.com",
+      "targetBlank": true,
+      "icon": "external link"
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "channel",
+        "label": "Build",
+        "type": "custom",
+        "query": "release,dev",
+        "current": {
+          "text": "release",
+          "value": "release"
+        },
+        "options": [
+          {
+            "text": "release",
+            "value": "release",
+            "selected": true
+          },
+          {
+            "text": "dev",
+            "value": "dev",
+            "selected": false
+          }
+        ]
+      },
+      {
+        "name": "operation",
+        "label": "Operation",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "splinter3d-pg"
+        },
+        "query": "select distinct operation from dash_samples order by 1",
+        "definition": "select distinct operation from dash_samples order by 1",
+        "refresh": 2,
+        "sort": 1,
+        "multi": false,
+        "includeAll": false
+      },
+      {
+        "name": "os",
+        "label": "OS",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "splinter3d-pg"
+        },
+        "query": "select distinct os from dash_samples where os is not null order by 1",
+        "definition": "select distinct os from dash_samples where os is not null order by 1",
+        "refresh": 2,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Configurations",
+      "description": "Distinct hardware configurations (OS, CPU, RAM...) that sent this operation. Telemetry is anonymous: identical machines count once.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "select coalesce(sum(configurations), 0) as \"Configurations\" from dash_configurations where channel = '${channel}' and operation = '${operation}' and os in (${os:sqlstring})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#f9a339"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Samples",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "select count(*) as \"Samples\" from dash_samples s where s.channel = '${channel}' and s.operation = '${operation}' and s.os in (${os:sqlstring})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#f9a339"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Versions",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "select count(distinct s.app_version) as \"Versions\" from dash_samples s where s.channel = '${channel}' and s.operation = '${operation}' and s.os in (${os:sqlstring})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#f9a339"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Median wall time (all versions)",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "select percentile_cont(0.5) within group (order by s.wall_ms) as \"Median wall time\" from dash_samples s where s.channel = '${channel}' and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.wall_ms is not null"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#f9a339"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "type": "barchart",
+      "title": "Wall time by version",
+      "description": "Median and 90th percentile of how long the operation took, per Splinter3D version.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "select version, \"median\", \"p90\" from (\n  select s.app_version as version, percentile_cont(0.5) within group (order by s.wall_ms) as \"median\", percentile_cont(0.9) within group (order by s.wall_ms) as \"p90\",\n         string_to_array(substring(s.app_version from '^[0-9]+\\.[0-9]+\\.[0-9]+'), '.')::int[] as vkey,\n         bool_or(s.app_version like '%-%') as pre\n  from dash_samples s\n  where s.channel = '${channel}' and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.wall_ms is not null\n  group by s.app_version\n) v\norder by vkey, pre desc, version"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "xTickLabelRotation": -30,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "type": "barchart",
+      "title": "Median wall time by CPU model",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "select s.cpu_model as cpu, percentile_cont(0.5) within group (order by s.wall_ms) as \"median wall time\", count(*) as samples\nfrom dash_samples s\nwhere s.channel = '${channel}' and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.wall_ms is not null and s.cpu_model is not null\ngroup by s.cpu_model\norder by 2\nlimit 25"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "samples"
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": true,
+                  "tooltip": false
+                }
+              },
+              {
+                "id": "unit",
+                "value": "none"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "type": "barchart",
+      "title": "Median wall time by RAM",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 6,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "select bucket as ram, median from (\n  select case when s.ram_bytes < 8*2^30 then '< 8 GiB' when s.ram_bytes < 16*2^30 then '8-16 GiB' when s.ram_bytes < 32*2^30 then '16-32 GiB' else '>= 32 GiB' end as bucket,\n         min(s.ram_bytes) as ord, percentile_cont(0.5) within group (order by s.wall_ms) as \"median\"\n  from dash_samples s\n  where s.channel = '${channel}' and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.wall_ms is not null and s.ram_bytes is not null\n  group by 1\n) b order by ord"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "xTickLabelRotation": -30,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "type": "barchart",
+      "title": "Median wall time by OS",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 13,
+        "w": 6,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "select s.os as os, percentile_cont(0.5) within group (order by s.wall_ms) as \"median\"\nfrom dash_samples s\nwhere s.channel = '${channel}' and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.wall_ms is not null\ngroup by s.os order by s.os"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "xTickLabelRotation": -30,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "type": "barchart",
+      "title": "Cores used by version",
+      "description": "CPU time divided by wall time: how many cores the operation kept busy.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 8,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "select version, \"median cores\" from (\n  select s.app_version as version, percentile_cont(0.5) within group (order by s.cores) as \"median cores\",\n         string_to_array(substring(s.app_version from '^[0-9]+\\.[0-9]+\\.[0-9]+'), '.')::int[] as vkey,\n         bool_or(s.app_version like '%-%') as pre\n  from dash_samples s\n  where s.channel = '${channel}' and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.cores is not null\n  group by s.app_version\n) v\norder by vkey, pre desc, version"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "xTickLabelRotation": -30,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "type": "barchart",
+      "title": "Memory change by version",
+      "description": "Change of the process's resident memory across the operation.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 23,
+        "w": 8,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "select version, \"median RAM change\" from (\n  select s.app_version as version, percentile_cont(0.5) within group (order by s.ram_delta_bytes) as \"median RAM change\",\n         string_to_array(substring(s.app_version from '^[0-9]+\\.[0-9]+\\.[0-9]+'), '.')::int[] as vkey,\n         bool_or(s.app_version like '%-%') as pre\n  from dash_samples s\n  where s.channel = '${channel}' and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.ram_delta_bytes is not null\n  group by s.app_version\n) v\norder by vkey, pre desc, version"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "xTickLabelRotation": -30,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "type": "barchart",
+      "title": "Longest UI freeze by version",
+      "description": "Longest interval without a UI frame during the operation (90th percentile).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 23,
+        "w": 8,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "select version, \"p90 longest frame\" from (\n  select s.app_version as version, percentile_cont(0.9) within group (order by s.longest_frame_ms) as \"p90 longest frame\",\n         string_to_array(substring(s.app_version from '^[0-9]+\\.[0-9]+\\.[0-9]+'), '.')::int[] as vkey,\n         bool_or(s.app_version like '%-%') as pre\n  from dash_samples s\n  where s.channel = '${channel}' and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.longest_frame_ms is not null\n  group by s.app_version\n) v\norder by vkey, pre desc, version"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "xTickLabelRotation": -30,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "type": "barchart",
+      "title": "Page faults by version and OS",
+      "description": "Process-wide page faults during the operation. Windows reports only the total.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "select s.app_version || ' \u00b7 ' || s.os as version, percentile_cont(0.5) within group (order by s.page_faults) as \"median page faults\", percentile_cont(0.5) within group (order by s.major_page_faults) as \"median major (POSIX)\"\nfrom dash_samples s\nwhere s.channel = '${channel}' and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.page_faults is not null\ngroup by s.app_version, s.os\norder by string_to_array(substring(s.app_version from '^[0-9]+\\.[0-9]+\\.[0-9]+'), '.')::int[], s.app_version, s.os"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "xTickLabelRotation": -30,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "type": "barchart",
+      "title": "Context switches by version",
+      "description": "Voluntary: the process waited (I/O, locks); Linux only. Involuntary: the OS preempted it; Linux and macOS. Not available on Windows.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 32,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "select version, \"median voluntary\", \"median involuntary\" from (\n  select s.app_version as version, percentile_cont(0.5) within group (order by s.voluntary_ctx_switches) as \"median voluntary\", percentile_cont(0.5) within group (order by s.involuntary_ctx_switches) as \"median involuntary\",\n         string_to_array(substring(s.app_version from '^[0-9]+\\.[0-9]+\\.[0-9]+'), '.')::int[] as vkey,\n         bool_or(s.app_version like '%-%') as pre\n  from dash_samples s\n  where s.channel = '${channel}' and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.involuntary_ctx_switches is not null\n  group by s.app_version\n) v\norder by vkey, pre desc, version"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "xTickLabelRotation": -30,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "type": "barchart",
+      "title": "Time per million triangles by version",
+      "description": "Normalised by input size, for operations that report a triangle count (imports).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 41,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "select version, \"median ms per M triangles\" from (\n  select s.app_version as version, percentile_cont(0.5) within group (order by s.wall_ms / nullif((s.attributes->>'triangles')::float, 0) * 1e6) as \"median ms per M triangles\",\n         string_to_array(substring(s.app_version from '^[0-9]+\\.[0-9]+\\.[0-9]+'), '.')::int[] as vkey,\n         bool_or(s.app_version like '%-%') as pre\n  from dash_samples s\n  where s.channel = '${channel}' and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.wall_ms is not null and s.attributes ? 'triangles'\n  group by s.app_version\n) v\norder by vkey, pre desc, version"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "xTickLabelRotation": -30,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Median wall time per day",
+      "description": "Median of the day's samples (dates are rounded to the day).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 41,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "select s.at as time, percentile_cont(0.5) within group (order by s.wall_ms) as \"median wall time\"\nfrom dash_samples s\nwhere s.channel = '${channel}' and s.operation = '${operation}' and s.os in (${os:sqlstring}) and $__timeFilter(s.at) and s.wall_ms is not null\ngroup by s.at\norder by s.at"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "drawStyle": "line",
+            "pointSize": 5,
+            "showPoints": "always"
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="What Splinter3D's optional performance telemetry collects, why, and how to turn it off."
+    />
+    <title>Performance telemetry privacy · Splinter3D</title>
+    <link rel="icon" type="image/png" href="logo.png" />
+    <link rel="stylesheet" href="privacy.css" />
+  </head>
+  <body>
+    <div class="legal">
+      <header class="legal__header">
+        <a class="legal__brand" href="https://splinter3d.com">
+          <img src="logo.png" alt="" />
+          SPLINTER3D
+        </a>
+        <a class="legal__back" href="https://splinter3d.com">← Back to splinter3d.com</a>
+        <h1 class="legal__title">Performance telemetry privacy</h1>
+        <p class="legal__update">Last updated: 2 December 2026</p>
+      </header>
+
+      <main class="legal__body">
+        <section class="legal__section">
+          <h2 class="legal__section-title">What this covers</h2>
+          <div class="legal__section-content">
+            <p>
+              Splinter3D can send anonymous performance measurements to help us make it faster. This
+              page explains what that optional telemetry collects and how it is used. The aggregated
+              results are published on the
+              <a href="/">Splinter3D performance dashboard</a>.
+            </p>
+          </div>
+        </section>
+
+        <section class="legal__section">
+          <h2 class="legal__section-title">Off unless you turn it on</h2>
+          <div class="legal__section-content">
+            <p>
+              Telemetry is disabled by default. Nothing is measured for us or sent anywhere until
+              you enable <em>Send anonymous performance data</em> in Splinter3D's
+              <em>Settings → Privacy</em>.
+            </p>
+          </div>
+        </section>
+
+        <section class="legal__section">
+          <h2 class="legal__section-title">What is collected</h2>
+          <div class="legal__section-content">
+            <ul class="legal__list">
+              <li class="legal__list-item">
+                The Splinter3D version and whether it is a release or a development build.
+              </li>
+              <li class="legal__list-item">
+                Your computer's hardware and system: operating system and its version, processor
+                architecture and model, number of cores, total memory.
+              </li>
+              <li class="legal__list-item">
+                For each measured operation (importing a model, exporting, converting…): its name,
+                the hour it ran, how long it took, the processor time and cores it used, how much
+                memory it took, the longest moment the interface froze, page faults and context
+                switches.
+              </li>
+              <li class="legal__list-item">
+                The size of what was processed, such as a model's triangle count and file size.
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="legal__section">
+          <h2 class="legal__section-title">What is never collected</h2>
+          <div class="legal__section-content">
+            <ul class="legal__list">
+              <li class="legal__list-item">
+                File names, folder paths, or the content of your models.
+              </li>
+              <li class="legal__list-item">Your name, user name, computer name, or account.</li>
+              <li class="legal__list-item">
+                Any identifier of your computer or of your Splinter3D install.
+              </li>
+              <li class="legal__list-item">
+                Your IP address: our server needs it to answer and to limit how much one address can
+                send in a day, but never stores or logs it. That daily count is kept in memory only,
+                under a scrambled form of the address that cannot be turned back into it, and is
+                forgotten every day.
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="legal__section">
+          <h2 class="legal__section-title">Anonymous</h2>
+          <div class="legal__section-content">
+            <p>
+              Nothing in a report says which computer or install sent it, so measurements sent at
+              different times cannot be linked to each other, to your computer, or to you. Times are
+              sent to the hour. Two computers with the same hardware look the same to us: the
+              dashboard counts hardware configurations, not people. Each measurement carries a
+              random number of its own, used only to avoid storing it twice if it is sent again.
+            </p>
+          </div>
+        </section>
+
+        <section class="legal__section">
+          <h2 class="legal__section-title">Why</h2>
+          <div class="legal__section-content">
+            <p>
+              To see how Splinter3D's performance changes from one version to the next and across
+              different hardware, find slowdowns before they reach everyone, and publish the results
+              openly. The legal basis is your consent, given by turning the option on.
+            </p>
+          </div>
+        </section>
+
+        <section class="legal__section">
+          <h2 class="legal__section-title">Where and how long</h2>
+          <div class="legal__section-content">
+            <p>
+              The data is stored on servers run by the Splinter3D team and is not sold or shared
+              with anyone. The public dashboard shows the measurements together with the version and
+              hardware they came from, with dates rounded to the day and the hardware described
+              coarsely (operating system, processor model, and memory rounded to a standard size).
+              Measurements are deleted 24 months after they were taken.
+            </p>
+          </div>
+        </section>
+
+        <section class="legal__section">
+          <h2 class="legal__section-title">Your choices</h2>
+          <div class="legal__section-content">
+            <p>
+              You can turn telemetry off at any time in <em>Settings → Privacy</em>: nothing more is
+              sent, and measurements not sent yet are deleted from your computer at once. Because
+              what was already sent is anonymous, we cannot tell which measurements are yours, so we
+              cannot find them to show or erase them; they are deleted with the rest after 24
+              months.
+            </p>
+          </div>
+        </section>
+
+        <section class="legal__section">
+          <h2 class="legal__section-title">Contact</h2>
+          <div class="legal__section-content">
+            <p>
+              Questions or requests:
+              <a href="mailto:contact@splinter3d.com">contact@splinter3d.com</a>. See also the
+              <a href="https://splinter3d.com/privacy">Splinter3D website's privacy policy</a>.
+            </p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="legal__footer">
+        <a class="legal__back" href="https://splinter3d.com">← Back to splinter3d.com</a>
+        <a class="legal__back" href="/">Performance dashboard →</a>
+      </footer>
+    </div>
+  </body>
+</html>
