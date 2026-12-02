@@ -1,4 +1,5 @@
 node_modules/
+landing/dist/
 .env
 coverage/
 .DS_Store

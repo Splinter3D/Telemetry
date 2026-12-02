@@ -1,0 +1,37 @@
+{
+    "title": "Documentation",
+    "categories": [
+        {
+            "id": "01-getting-started",
+            "title": "Prise en main",
+            "pages": [
+                {
+                    "id": "welcome",
+                    "title": "Bienvenue",
+                    "slug": "bienvenue"
+                },
+                {
+                    "id": "deployment",
+                    "title": "Deploiement",
+                    "slug": "deploiement"
+                }
+            ]
+        },
+        {
+            "id": "02-guides",
+            "title": "Guides",
+            "pages": [
+                {
+                    "id": "components",
+                    "title": "Composants",
+                    "slug": "composants"
+                },
+                {
+                    "id": "experiments",
+                    "title": "Experimentations",
+                    "slug": "experimentations"
+                }
+            ]
+        }
+    ]
+}

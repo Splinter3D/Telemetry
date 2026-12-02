@@ -1,0 +1,101 @@
+
+/* ═══════════════════════════════════════════════
+   404 Page
+   ═══════════════════════════════════════════════ */
+
+.not-found {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.not-found__content {
+    width: min(760px, 100%);
+    text-align: center;
+    border: 1px solid var(--surface-border);
+    border-radius: 18px;
+    background: var(--bg-card);
+    padding: clamp(28px, 4vw, 56px);
+    box-shadow: 0 14px 44px color-mix(in srgb, var(--bg-main) 55%, transparent);
+}
+
+.not-found__code {
+    margin: 0;
+    color: var(--orange);
+    font-size: clamp(54px, 10vw, 120px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 0.9;
+}
+
+.not-found__title {
+    margin: clamp(8px, 1.4vw, 14px) 0 0;
+    font-size: clamp(24px, 3.4vw, 42px);
+    color: var(--text);
+    letter-spacing: -0.02em;
+}
+
+.not-found__description {
+    margin: clamp(12px, 1.6vw, 18px) auto 0;
+    max-width: 56ch;
+    color: var(--muted);
+    font-size: clamp(14px, 1vw + 6px, 18px);
+    line-height: 1.6;
+}
+
+.not-found__actions {
+    margin-top: clamp(20px, 2.5vw, 28px);
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+.not-found__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    border-radius: 999px;
+    padding: 10px 16px;
+    font-size: clamp(13px, 0.8vw + 7px, 15px);
+    font-weight: 600;
+    transition: transform 220ms cubic-bezier(0.2, 0.9, 0.2, 1), box-shadow 220ms ease, border-color 220ms ease;
+}
+
+.not-found__button--primary {
+    background: var(--cta-primary-bg);
+    color: var(--cta-primary-text);
+    border: 1px solid transparent;
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--orange) 24%, transparent);
+}
+
+.not-found__button--ghost {
+    border: 1px solid var(--surface-border);
+    color: var(--text);
+    background: color-mix(in srgb, var(--bg-card) 82%, transparent);
+}
+
+.not-found__button:hover {
+    transform: translateY(-2px);
+}
+
+.not-found__button--ghost:hover {
+    border-color: var(--hov-border);
+}
+
+@media (max-width: 600px) {
+    .not-found__content {
+        border-radius: 14px;
+        padding: 22px 16px;
+    }
+
+    .not-found__actions {
+        display: flex;
+        width: 100%;
+    }
+
+    .not-found__button {
+        width: 100%;
+    }
+}

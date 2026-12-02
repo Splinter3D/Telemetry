@@ -2,14 +2,15 @@
 
 Receives the **opt-in** performance telemetry Splinter3D sends (off by default, enabled in
 *Settings → Privacy*), stores it in PostgreSQL, and publishes it on a Grafana dashboard with its
-privacy page.
+privacy page. The same nginx front also serves the static `www.splinter3d.com` landing page
+(`landing/`).
 
 | Service   | Image                   | Role                                                                       |
 | --------- | ----------------------- | -------------------------------------------------------------------------- |
 | `api`     | built from `Dockerfile` | Node/Express: `POST /v1/reports` (validates, stores), `GET /healthz`       |
 | `db`      | `postgres:17-alpine`    | `machines` (hardware configurations)/`samples` tables, `dash_*` views (`migrations/`) |
 | `grafana` | `grafana/grafana-oss`   | the *Splinter3D performance* dashboard, public read-only (anonymous viewer) |
-| `web`     | `nginx:1-alpine`        | `perf.splinter3d.com`: `/privacy/` (static), everything else → Grafana     |
+| `web`     | built from `web/Dockerfile` | nginx: `www.splinter3d.com` (the landing page, built from `landing/`); `perf.splinter3d.com`: `/privacy/` (static), everything else → Grafana |
 
 ## Run it
 
@@ -24,6 +25,11 @@ Both published ports listen on `127.0.0.1` only; put the host's reverse proxy (T
 | -------------------------- | ----------------------------- |
 | `telemetry.splinter3d.com` | `127.0.0.1:${API_PORT:-8080}` |
 | `perf.splinter3d.com`      | `127.0.0.1:${WEB_PORT:-8081}` |
+| `www.splinter3d.com`       | `127.0.0.1:${WEB_PORT:-8081}` |
+| `splinter3d.com` (optional) | `127.0.0.1:${WEB_PORT:-8081}` (redirected to `www`) |
+
+The proxy must keep the `Host` header: nginx picks the site by name (any unknown name gets the
+dashboard).
 
 The proxy should set `X-Forwarded-For` (the API rate-limits per client, in memory) and
 `X-Forwarded-Proto`. Grafana's admin login (`admin` / `GF_ADMIN_PASSWORD`) is only needed to
@@ -91,3 +97,17 @@ view (never a raw table: see Privacy).
 ## Release
 
 `scripts/release.sh` (Commitizen) bumps the version, writes the changelog, tags and pushes.
+
+## Landing page
+
+`landing/` is the `www.splinter3d.com` site: a Vite + React single-page app, fully static. It has
+no backend, no contact form or section and no newsletter (`contact@splinter3d.com` only appears
+in the legal pages, for privacy requests). It loads nothing from other hosts (the Inter font is bundled), sets no cookies
+(theme and language stay in `localStorage`), and nginx serves it with a strict
+`Content-Security-Policy` (`web/landing-headers.conf`): keep it that way, or update its privacy
+policy (`landing/src/translation/resources/privacy.ts`) to match.
+
+```bash
+cd landing && npm ci && npm run dev    # local development
+docker compose up -d --build web       # rebuild the image after a change
+```

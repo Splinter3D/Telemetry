@@ -1,0 +1,16 @@
+{
+    "title": "Documentation",
+    "categories": [
+        {
+            "id": "01-getting-started",
+            "title": "Getting Started",
+            "pages": [
+                {
+                    "id": "welcome",
+                    "title": "Welcome",
+                    "slug": "welcome"
+                }
+            ]
+        }
+    ]
+}
