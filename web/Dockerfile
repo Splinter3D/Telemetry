@@ -2,7 +2,7 @@
 # The nginx front: the www.splinter3d.com landing page (built from landing/), and
 # perf.splinter3d.com (telemetry privacy page + Grafana). Build context: the repository root.
 
-FROM node:22-alpine AS landing
+FROM node:25-alpine AS landing
 WORKDIR /landing
 COPY landing/package.json landing/package-lock.json ./
 RUN npm ci
