@@ -14,5 +14,10 @@ datasources:
       sslmode: disable
       postgresVersion: 1700
       timescaledb: false
+      # Below grafana_reader's limit of 5 connections (db/init, migrations/002): panels
+      # beyond 4 wait for a free connection instead of failing to get one.
+      maxOpenConns: 4
+      maxIdleConns: 4
+      connMaxLifetime: 14400
     secureJsonData:
       password: $GRAFANA_DB_PASSWORD

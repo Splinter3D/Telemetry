@@ -13,8 +13,17 @@
   "refresh": "",
   "schemaVersion": 39,
   "graphTooltip": 1,
-  "description": "Opt-in performance telemetry from Splinter3D: anonymous (no install id), dates rounded to the day. Privacy: /privacy",
+  "description": "Opt-in, anonymous performance telemetry from Splinter3D, dates rounded to the day. Privacy: /privacy",
   "links": [
+    {
+      "title": "Performance by version",
+      "type": "link",
+      "url": "/d/splinter3d-versions",
+      "targetBlank": false,
+      "icon": "dashboard",
+      "keepTime": false,
+      "includeVars": true
+    },
     {
       "title": "Privacy",
       "type": "link",
@@ -33,24 +42,38 @@
   "templating": {
     "list": [
       {
-        "name": "channel",
+        "name": "build",
         "label": "Build",
         "type": "custom",
-        "query": "release,dev",
+        "multi": true,
+        "includeAll": false,
+        "description": "dev: development builds. rc: release candidates and other pre-releases (0.3.0-rc.2). stable: releases (0.3.0).",
+        "query": "dev,rc,stable",
         "current": {
-          "text": "release",
-          "value": "release"
+          "text": [
+            "rc",
+            "stable"
+          ],
+          "value": [
+            "rc",
+            "stable"
+          ]
         },
         "options": [
-          {
-            "text": "release",
-            "value": "release",
-            "selected": true
-          },
           {
             "text": "dev",
             "value": "dev",
             "selected": false
+          },
+          {
+            "text": "rc",
+            "value": "rc",
+            "selected": true
+          },
+          {
+            "text": "stable",
+            "value": "stable",
+            "selected": true
           }
         ]
       },
@@ -119,7 +142,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "select coalesce(sum(configurations), 0) as \"Configurations\" from dash_configurations where channel = '${channel}' and operation = '${operation}' and os in (${os:sqlstring})"
+          "rawSql": "select coalesce(sum(configurations), 0) as \"Configurations\" from dash_configurations where build in (${build:sqlstring}) and operation = '${operation}' and os in (${os:sqlstring})"
         }
       ],
       "fieldConfig": {
@@ -168,7 +191,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "select count(*) as \"Samples\" from dash_samples s where s.channel = '${channel}' and s.operation = '${operation}' and s.os in (${os:sqlstring})"
+          "rawSql": "select count(*) as \"Samples\" from dash_samples s where s.build in (${build:sqlstring}) and s.operation = '${operation}' and s.os in (${os:sqlstring})"
         }
       ],
       "fieldConfig": {
@@ -217,7 +240,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "select count(distinct s.app_version) as \"Versions\" from dash_samples s where s.channel = '${channel}' and s.operation = '${operation}' and s.os in (${os:sqlstring})"
+          "rawSql": "select count(distinct s.app_version) as \"Versions\" from dash_samples s where s.build in (${build:sqlstring}) and s.operation = '${operation}' and s.os in (${os:sqlstring})"
         }
       ],
       "fieldConfig": {
@@ -266,7 +289,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "select percentile_cont(0.5) within group (order by s.wall_ms) as \"Median wall time\" from dash_samples s where s.channel = '${channel}' and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.wall_ms is not null"
+          "rawSql": "select percentile_cont(0.5) within group (order by s.wall_ms) as \"Median wall time\" from dash_samples s where s.build in (${build:sqlstring}) and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.wall_ms is not null"
         }
       ],
       "fieldConfig": {
@@ -316,7 +339,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "select version, \"median\", \"p90\" from (\n  select s.app_version as version, percentile_cont(0.5) within group (order by s.wall_ms) as \"median\", percentile_cont(0.9) within group (order by s.wall_ms) as \"p90\",\n         string_to_array(substring(s.app_version from '^[0-9]+\\.[0-9]+\\.[0-9]+'), '.')::int[] as vkey,\n         bool_or(s.app_version like '%-%') as pre\n  from dash_samples s\n  where s.channel = '${channel}' and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.wall_ms is not null\n  group by s.app_version\n) v\norder by vkey, pre desc, version"
+          "rawSql": "select version, \"median\", \"p90\" from (\n  select s.app_version as version, percentile_cont(0.5) within group (order by s.wall_ms) as \"median\", percentile_cont(0.9) within group (order by s.wall_ms) as \"p90\",\n         string_to_array(substring(s.app_version from '^[0-9]+\\.[0-9]+\\.[0-9]+'), '.')::int[] as vkey,\n         bool_or(s.app_version like '%-%') as pre\n  from dash_samples s\n  where s.build in (${build:sqlstring}) and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.wall_ms is not null\n  group by s.app_version\n) v\norder by vkey, pre desc, version"
         }
       ],
       "fieldConfig": {
@@ -365,7 +388,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "select s.cpu_model as cpu, percentile_cont(0.5) within group (order by s.wall_ms) as \"median wall time\", count(*) as samples\nfrom dash_samples s\nwhere s.channel = '${channel}' and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.wall_ms is not null and s.cpu_model is not null\ngroup by s.cpu_model\norder by 2\nlimit 25"
+          "rawSql": "select s.cpu_model as cpu, percentile_cont(0.5) within group (order by s.wall_ms) as \"median wall time\", count(*) as samples\nfrom dash_samples s\nwhere s.build in (${build:sqlstring}) and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.wall_ms is not null and s.cpu_model is not null\ngroup by s.cpu_model\norder by 2\nlimit 25"
         }
       ],
       "fieldConfig": {
@@ -434,7 +457,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "select bucket as ram, median from (\n  select case when s.ram_bytes < 8*2^30 then '< 8 GiB' when s.ram_bytes < 16*2^30 then '8-16 GiB' when s.ram_bytes < 32*2^30 then '16-32 GiB' else '>= 32 GiB' end as bucket,\n         min(s.ram_bytes) as ord, percentile_cont(0.5) within group (order by s.wall_ms) as \"median\"\n  from dash_samples s\n  where s.channel = '${channel}' and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.wall_ms is not null and s.ram_bytes is not null\n  group by 1\n) b order by ord"
+          "rawSql": "select bucket as ram, median from (\n  select case when s.ram_bytes < 8*2^30 then '< 8 GiB' when s.ram_bytes < 16*2^30 then '8-16 GiB' when s.ram_bytes < 32*2^30 then '16-32 GiB' else '>= 32 GiB' end as bucket,\n         min(s.ram_bytes) as ord, percentile_cont(0.5) within group (order by s.wall_ms) as \"median\"\n  from dash_samples s\n  where s.build in (${build:sqlstring}) and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.wall_ms is not null and s.ram_bytes is not null\n  group by 1\n) b order by ord"
         }
       ],
       "fieldConfig": {
@@ -483,7 +506,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "select s.os as os, percentile_cont(0.5) within group (order by s.wall_ms) as \"median\"\nfrom dash_samples s\nwhere s.channel = '${channel}' and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.wall_ms is not null\ngroup by s.os order by s.os"
+          "rawSql": "select s.os as os, percentile_cont(0.5) within group (order by s.wall_ms) as \"median\"\nfrom dash_samples s\nwhere s.build in (${build:sqlstring}) and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.wall_ms is not null\ngroup by s.os order by s.os"
         }
       ],
       "fieldConfig": {
@@ -510,8 +533,8 @@
     },
     {
       "type": "barchart",
-      "title": "Cores used by version",
-      "description": "CPU time divided by wall time: how many cores the operation kept busy.",
+      "title": "Cores used vs total cores by version",
+      "description": "Median cores the operation kept busy (CPU time / wall time) next to the median number of logical cores of the machines it ran on.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "splinter3d-pg"
@@ -532,11 +555,14 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "select version, \"median cores\" from (\n  select s.app_version as version, percentile_cont(0.5) within group (order by s.cores) as \"median cores\",\n         string_to_array(substring(s.app_version from '^[0-9]+\\.[0-9]+\\.[0-9]+'), '.')::int[] as vkey,\n         bool_or(s.app_version like '%-%') as pre\n  from dash_samples s\n  where s.channel = '${channel}' and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.cores is not null\n  group by s.app_version\n) v\norder by vkey, pre desc, version"
+          "rawSql": "select version, \"cores used\", \"total cores\" from (\n  select s.app_version as version, percentile_cont(0.5) within group (order by s.cores) as \"cores used\",\n         percentile_cont(0.5) within group (order by s.logical_cores) as \"total cores\", max(s.version_rank) as rank\n  from dash_samples s\n  where s.build in (${build:sqlstring}) and s.os in (${os:sqlstring}) and s.operation = '${operation}' and s.cores is not null\n  group by s.app_version\n) v\norder by rank, version"
         }
       ],
       "fieldConfig": {
         "defaults": {
+          "unit": "short",
+          "decimals": 1,
+          "min": 0,
           "color": {
             "mode": "palette-classic"
           }
@@ -580,7 +606,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "select version, \"median RAM change\" from (\n  select s.app_version as version, percentile_cont(0.5) within group (order by s.ram_delta_bytes) as \"median RAM change\",\n         string_to_array(substring(s.app_version from '^[0-9]+\\.[0-9]+\\.[0-9]+'), '.')::int[] as vkey,\n         bool_or(s.app_version like '%-%') as pre\n  from dash_samples s\n  where s.channel = '${channel}' and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.ram_delta_bytes is not null\n  group by s.app_version\n) v\norder by vkey, pre desc, version"
+          "rawSql": "select version, \"median RAM change\" from (\n  select s.app_version as version, percentile_cont(0.5) within group (order by s.ram_delta_bytes) as \"median RAM change\",\n         string_to_array(substring(s.app_version from '^[0-9]+\\.[0-9]+\\.[0-9]+'), '.')::int[] as vkey,\n         bool_or(s.app_version like '%-%') as pre\n  from dash_samples s\n  where s.build in (${build:sqlstring}) and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.ram_delta_bytes is not null\n  group by s.app_version\n) v\norder by vkey, pre desc, version"
         }
       ],
       "fieldConfig": {
@@ -629,7 +655,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "select version, \"p90 longest frame\" from (\n  select s.app_version as version, percentile_cont(0.9) within group (order by s.longest_frame_ms) as \"p90 longest frame\",\n         string_to_array(substring(s.app_version from '^[0-9]+\\.[0-9]+\\.[0-9]+'), '.')::int[] as vkey,\n         bool_or(s.app_version like '%-%') as pre\n  from dash_samples s\n  where s.channel = '${channel}' and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.longest_frame_ms is not null\n  group by s.app_version\n) v\norder by vkey, pre desc, version"
+          "rawSql": "select version, \"p90 longest frame\" from (\n  select s.app_version as version, percentile_cont(0.9) within group (order by s.longest_frame_ms) as \"p90 longest frame\",\n         string_to_array(substring(s.app_version from '^[0-9]+\\.[0-9]+\\.[0-9]+'), '.')::int[] as vkey,\n         bool_or(s.app_version like '%-%') as pre\n  from dash_samples s\n  where s.build in (${build:sqlstring}) and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.longest_frame_ms is not null\n  group by s.app_version\n) v\norder by vkey, pre desc, version"
         }
       ],
       "fieldConfig": {
@@ -678,7 +704,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "select s.app_version || ' \u00b7 ' || s.os as version, percentile_cont(0.5) within group (order by s.page_faults) as \"median page faults\", percentile_cont(0.5) within group (order by s.major_page_faults) as \"median major (POSIX)\"\nfrom dash_samples s\nwhere s.channel = '${channel}' and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.page_faults is not null\ngroup by s.app_version, s.os\norder by string_to_array(substring(s.app_version from '^[0-9]+\\.[0-9]+\\.[0-9]+'), '.')::int[], s.app_version, s.os"
+          "rawSql": "select s.app_version || ' \u00b7 ' || s.os as version, percentile_cont(0.5) within group (order by s.page_faults) as \"median page faults\", percentile_cont(0.5) within group (order by s.major_page_faults) as \"median major (POSIX)\"\nfrom dash_samples s\nwhere s.build in (${build:sqlstring}) and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.page_faults is not null\ngroup by s.app_version, s.os\norder by string_to_array(substring(s.app_version from '^[0-9]+\\.[0-9]+\\.[0-9]+'), '.')::int[], s.app_version, s.os"
         }
       ],
       "fieldConfig": {
@@ -726,7 +752,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "select version, \"median voluntary\", \"median involuntary\" from (\n  select s.app_version as version, percentile_cont(0.5) within group (order by s.voluntary_ctx_switches) as \"median voluntary\", percentile_cont(0.5) within group (order by s.involuntary_ctx_switches) as \"median involuntary\",\n         string_to_array(substring(s.app_version from '^[0-9]+\\.[0-9]+\\.[0-9]+'), '.')::int[] as vkey,\n         bool_or(s.app_version like '%-%') as pre\n  from dash_samples s\n  where s.channel = '${channel}' and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.involuntary_ctx_switches is not null\n  group by s.app_version\n) v\norder by vkey, pre desc, version"
+          "rawSql": "select version, \"median voluntary\", \"median involuntary\" from (\n  select s.app_version as version, percentile_cont(0.5) within group (order by s.voluntary_ctx_switches) as \"median voluntary\", percentile_cont(0.5) within group (order by s.involuntary_ctx_switches) as \"median involuntary\",\n         string_to_array(substring(s.app_version from '^[0-9]+\\.[0-9]+\\.[0-9]+'), '.')::int[] as vkey,\n         bool_or(s.app_version like '%-%') as pre\n  from dash_samples s\n  where s.build in (${build:sqlstring}) and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.involuntary_ctx_switches is not null\n  group by s.app_version\n) v\norder by vkey, pre desc, version"
         }
       ],
       "fieldConfig": {
@@ -774,7 +800,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "select version, \"median ms per M triangles\" from (\n  select s.app_version as version, percentile_cont(0.5) within group (order by s.wall_ms / nullif((s.attributes->>'triangles')::float, 0) * 1e6) as \"median ms per M triangles\",\n         string_to_array(substring(s.app_version from '^[0-9]+\\.[0-9]+\\.[0-9]+'), '.')::int[] as vkey,\n         bool_or(s.app_version like '%-%') as pre\n  from dash_samples s\n  where s.channel = '${channel}' and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.wall_ms is not null and s.attributes ? 'triangles'\n  group by s.app_version\n) v\norder by vkey, pre desc, version"
+          "rawSql": "select version, \"median ms per M triangles\" from (\n  select s.app_version as version, percentile_cont(0.5) within group (order by s.wall_ms / nullif((s.attributes->>'triangles')::float, 0) * 1e6) as \"median ms per M triangles\",\n         string_to_array(substring(s.app_version from '^[0-9]+\\.[0-9]+\\.[0-9]+'), '.')::int[] as vkey,\n         bool_or(s.app_version like '%-%') as pre\n  from dash_samples s\n  where s.build in (${build:sqlstring}) and s.operation = '${operation}' and s.os in (${os:sqlstring}) and s.wall_ms is not null and s.attributes ? 'triangles'\n  group by s.app_version\n) v\norder by vkey, pre desc, version"
         }
       ],
       "fieldConfig": {
@@ -823,7 +849,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "select s.at as time, percentile_cont(0.5) within group (order by s.wall_ms) as \"median wall time\"\nfrom dash_samples s\nwhere s.channel = '${channel}' and s.operation = '${operation}' and s.os in (${os:sqlstring}) and $__timeFilter(s.at) and s.wall_ms is not null\ngroup by s.at\norder by s.at"
+          "rawSql": "select s.at as time, percentile_cont(0.5) within group (order by s.wall_ms) as \"median wall time\"\nfrom dash_samples s\nwhere s.build in (${build:sqlstring}) and s.operation = '${operation}' and s.os in (${os:sqlstring}) and $__timeFilter(s.at) and s.wall_ms is not null\ngroup by s.at\norder by s.at"
         }
       ],
       "fieldConfig": {
@@ -846,6 +872,123 @@
         },
         "tooltip": {
           "mode": "single"
+        }
+      }
+    },
+    {
+      "type": "barchart",
+      "title": "Parallel efficiency by version",
+      "description": "Median share of the machine's cores the operation used (cores used / total cores). 100 % = every core busy for the whole call.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 50,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "select version, \"parallel efficiency\" from (\n  select s.app_version as version, percentile_cont(0.5) within group (order by s.cores / s.logical_cores) as \"parallel efficiency\",\n         max(s.version_rank) as rank\n  from dash_samples s\n  where s.build in (${build:sqlstring}) and s.os in (${os:sqlstring}) and s.operation = '${operation}' and s.cores is not null and s.logical_cores > 0\n  group by s.app_version\n) v\norder by rank, version"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "xTickLabelRotation": -30,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "type": "barchart",
+      "title": "Median wall time by core count",
+      "description": "How long the operation took, by the number of logical cores of the machine (all selected versions).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 50,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "select s.logical_cores::text || ' cores' as cores, percentile_cont(0.5) within group (order by s.wall_ms) as \"median wall time\", count(*) as samples\nfrom dash_samples s\nwhere s.build in (${build:sqlstring}) and s.os in (${os:sqlstring}) and s.operation = '${operation}' and s.wall_ms is not null and s.logical_cores is not null\ngroup by s.logical_cores\norder by s.logical_cores"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "samples"
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": false,
+                  "viz": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "vertical",
+        "xTickLabelRotation": -30,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       }
     }

@@ -8,8 +8,8 @@ privacy page. The same nginx front also serves the static `www.splinter3d.com` l
 | Service   | Image                   | Role                                                                       |
 | --------- | ----------------------- | -------------------------------------------------------------------------- |
 | `api`     | built from `Dockerfile` | Node/Express: `POST /v1/reports` (validates, stores), `GET /healthz`       |
-| `db`      | `postgres:17-alpine`    | `machines` (hardware configurations)/`samples` tables, `dash_*` views (`migrations/`) |
-| `grafana` | `grafana/grafana-oss`   | the *Splinter3D performance* dashboard, public read-only (anonymous viewer) |
+| `db`      | `postgres:19-alpine`    | `machines` (hardware configurations)/`samples` tables, `dash_*` views (`migrations/`) |
+| `grafana` | `grafana/grafana-oss`   | two dashboards, public read-only (anonymous viewer): *Splinter3D performance* (by operation) and *Splinter3D performance by version* (curves) |
 | `web`     | built from `web/Dockerfile` | nginx: `www.splinter3d.com` (the landing page, built from `landing/`); `perf.splinter3d.com`: `/privacy/` (static), everything else → Grafana |
 
 ## Run it
@@ -49,13 +49,42 @@ is broken. Recent Grafana versions also keep a table of anonymous devices (with 
 for anonymous viewers: check what your Grafana version stores before going public.
 
 Grafana's anonymous viewers can send any SQL to its datasource, so its database role
-(`grafana_reader`) reads only two views (`migrations/004_anonymous.sql`): `dash_samples`
-(dates rounded to the day; OS, arch, CPU model and RAM rounded to a power of two, no OS version
-or core count) and `dash_configurations` (configuration counts), with a 5 s
+(`grafana_reader`) reads only three views (`migrations/005_builds_and_versions.sql`):
+`dash_samples` (dates rounded to the day; OS, arch, CPU model, core count and RAM rounded to a
+power of two, no OS version), `dash_configurations` (configuration counts) and `dash_versions`
+(one row per version: build, first day seen, sample count), with a 5 s
 statement timeout and 5 connections at most. Never grant it the raw tables. Reports carry no file names, paths or user names:
 unknown fields are rejected. What is collected is described to users at
 [`web/privacy/index.html`](../web/privacy/index.html), served at `https://perf.splinter3d.com/privacy`.
 Keep it in step with any change to the wire format.
+
+## Dashboards
+
+Both filter on **Build**: `dev` (development builds), `rc` (release channel, pre-release version
+such as `0.3.0-rc.2`) and `stable` (release channel, plain version); `rc` and `stable` are
+selected by default. The build and the version order (`0.3.0-rc.9` < `0.3.0-rc.10` < `0.3.0`)
+are computed in the views.
+
+*Splinter3D performance by version* draws one point per version, on the day it first appeared
+(vertical markers name the versions), joined into curves:
+
+- **Speed index** (`speed_index()`, `migrations/006_speed_index.sql`): 100 at a reference version,
+  higher is faster, **corrected for which machines ran each version**. Each call's cost (ms per
+  million triangles when the model size is known, wall time otherwise) is modelled as
+  `ln(cost) = a[version] + b[configuration, operation]`, fitted by weighted least squares on the
+  log median cost of each (version, configuration, operation) cell, weight = its call count
+  capped at 20. `b` absorbs the hardware, so versions are only compared on the same machines; a
+  configuration that ran a single version does not move the result. Index = `100 × exp(a[ref] −
+  a[version])`, `ref` being the earliest version of the largest group of versions linked by shared
+  configurations; versions outside it get no index (*Comparable: no* in the Versions table). One
+  curve per build;
+- wall time (median, 90th percentile), throughput (million triangles/s, file bytes/s),
+  throughput per core used, cores used vs total cores, parallel efficiency (cores used / total
+  cores), CPU time and memory per million triangles, longest UI freeze, page faults and context
+  switches per second.
+
+The other curves are medians over every machine that sent a version: a version run mostly on
+faster hardware looks faster there (not in the speed index). The OS filter narrows it down.
 
 ## Keeping fake data out
 
@@ -86,6 +115,10 @@ limited, `503` when the database is down. The client is Splinter3D's `src/platfo
 ```bash
 npm ci
 npm test                  # node:test + supertest, no database needed
+# speed_index() against PostgreSQL (skipped without TEST_DATABASE_URL), e.g. in the compose stack:
+docker compose exec db createdb -U telemetry speedtest
+docker run --rm --network <project>_default -v "$PWD":/app -w /app \
+  -e TEST_DATABASE_URL=postgres://telemetry:<password>@db:5432/speedtest node:25-alpine npm test
 bash scripts/style.sh     # prettier + eslint (--check to only check)
 ```
 

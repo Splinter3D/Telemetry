@@ -158,7 +158,9 @@ test('a report with nothing plausible left stores nothing', async () => {
 });
 
 test('one address may send at most dailyLimit samples a day', async () => {
-  let now = Date.parse('2026-12-02T10:00:00Z');
+  // The start of today (UTC): the fixture's samples (an hour ago) are not "ahead" of it,
+  // and the three posts below all fall on the same day for the limiter.
+  let now = Math.floor(Date.now() / 86_400_000) * 86_400_000;
   const store = fakeStore();
   const app = createApp({ store, dailyLimit: { samples: 2, now: () => now } });
   const report = () => validReport();

@@ -1,0 +1,1212 @@
+{
+  "uid": "splinter3d-versions",
+  "title": "Splinter3D performance by version",
+  "tags": [
+    "splinter3d"
+  ],
+  "description": "How Splinter3D's performance evolves from version to version. Opt-in, anonymous telemetry. Privacy: /privacy",
+  "timezone": "utc",
+  "editable": false,
+  "time": {
+    "from": "now-2y",
+    "to": "now"
+  },
+  "refresh": "",
+  "schemaVersion": 39,
+  "graphTooltip": 1,
+  "links": [
+    {
+      "title": "Performance by operation",
+      "type": "link",
+      "url": "/d/splinter3d-perf",
+      "icon": "dashboard",
+      "includeVars": false
+    },
+    {
+      "title": "Privacy",
+      "type": "link",
+      "url": "/privacy/",
+      "targetBlank": false,
+      "icon": "info"
+    },
+    {
+      "title": "splinter3d.com",
+      "type": "link",
+      "url": "https://splinter3d.com",
+      "targetBlank": true,
+      "icon": "external link"
+    }
+  ],
+  "annotations": {
+    "list": [
+      {
+        "name": "Versions",
+        "enable": true,
+        "iconColor": "rgba(150, 150, 150, 0.6)",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "splinter3d-pg"
+        },
+        "target": {
+          "refId": "Anno",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "select at as time, app_version || ' (' || build || ')' as text\nfrom dash_versions\nwhere build in (${build:sqlstring}) and $__timeFilter(at)\norder by at"
+        }
+      }
+    ]
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "build",
+        "label": "Build",
+        "type": "custom",
+        "multi": true,
+        "includeAll": false,
+        "description": "dev: development builds. rc: release candidates and other pre-releases (0.3.0-rc.2). stable: releases (0.3.0).",
+        "query": "dev,rc,stable",
+        "current": {
+          "text": [
+            "rc",
+            "stable"
+          ],
+          "value": [
+            "rc",
+            "stable"
+          ]
+        },
+        "options": [
+          {
+            "text": "dev",
+            "value": "dev",
+            "selected": false
+          },
+          {
+            "text": "rc",
+            "value": "rc",
+            "selected": true
+          },
+          {
+            "text": "stable",
+            "value": "stable",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "os",
+        "label": "OS",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "splinter3d-pg"
+        },
+        "query": "select distinct os from dash_samples where os is not null order by 1",
+        "definition": "select distinct os from dash_samples where os is not null order by 1",
+        "refresh": 2,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      },
+      {
+        "name": "operation",
+        "label": "Operation",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "splinter3d-pg"
+        },
+        "query": "select distinct operation from dash_samples order by 1",
+        "definition": "select distinct operation from dash_samples order by 1",
+        "refresh": 2,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Versions",
+      "description": "Versions shown, in the selected builds and time range.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "select count(*) as \"Versions\" from dash_versions where build in (${build:sqlstring}) and $__timeFilter(at)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Samples",
+      "description": "Measured calls in the versions shown.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "select coalesce(sum(samples), 0) as \"Samples\" from dash_versions where build in (${build:sqlstring}) and $__timeFilter(at)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Configurations",
+      "description": "Distinct hardware configurations that sent the selected operations. Telemetry is anonymous: identical machines count once.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "select coalesce(sum(configurations), 0) as \"Configurations\" from dash_configurations where build in (${build:sqlstring}) and operation in (${operation:sqlstring}) and os in (${os:sqlstring})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Speed index, latest version",
+      "description": "Speed index of the latest comparable version shown, per build (see Speed index).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "select \"time\", build as metric, speed_index as value\nfrom speed_index(array[${build:sqlstring}], array[${os:sqlstring}], array[${operation:sqlstring}], $__timeFrom(), $__timeTo())\nwhere speed_index is not null\norder by 1, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Speed index",
+      "description": "Overall speed relative to a reference version (= 100; higher is faster), corrected for which machines ran each version. Each call's cost (ms per million triangles when the model size is known, wall time otherwise) is modelled as ln(cost) = version effect + effect of the machine configuration on that operation, fitted over every configuration that ran several versions: a version is only compared with others on the same hardware. The reference is the earliest version of the largest group of versions sharing hardware; versions that share no hardware with that group are left out (see Comparable in the Versions table). Each point is a version, placed on the day it first appeared (the dashed markers name them).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "select \"time\", build as metric, speed_index as value\nfrom speed_index(array[${build:sqlstring}], array[${os:sqlstring}], array[${operation:sqlstring}], $__timeFrom(), $__timeTo())\nwhere speed_index is not null\norder by 1, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "showPoints": "always",
+            "pointSize": 7,
+            "spanNulls": true,
+            "fillOpacity": 0,
+            "axisSoftMin": 0,
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "text",
+                "value": 100
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Wall time (median)",
+      "description": "Median time per call, per operation (log scale). Each point is a version, placed on the day it first appeared (the dashed markers name them). Medians over every machine that sent it: a version run mostly on faster hardware looks faster - narrow down with the OS filter.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "with v as (\n  select build, app_version, at as time from dash_versions\n  where build in (${build:sqlstring}) and $__timeFilter(at)\n)\nselect v.time, s.operation as metric, percentile_cont(0.5) within group (order by s.wall_ms) as value\nfrom dash_samples s\njoin v using (build, app_version)\nwhere s.build in (${build:sqlstring}) and s.os in (${os:sqlstring}) and s.operation in (${operation:sqlstring}) and s.wall_ms is not null\ngroup by v.time, 2\norder by 1, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "showPoints": "always",
+            "pointSize": 7,
+            "spanNulls": true,
+            "fillOpacity": 0,
+            "scaleDistribution": {
+              "type": "log",
+              "log": 10
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Wall time (90th percentile)",
+      "description": "The slowest 10 % of calls start here, per operation (log scale). Each point is a version, placed on the day it first appeared (the dashed markers name them). Medians over every machine that sent it: a version run mostly on faster hardware looks faster - narrow down with the OS filter.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 14,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "with v as (\n  select build, app_version, at as time from dash_versions\n  where build in (${build:sqlstring}) and $__timeFilter(at)\n)\nselect v.time, s.operation as metric, percentile_cont(0.9) within group (order by s.wall_ms) as value\nfrom dash_samples s\njoin v using (build, app_version)\nwhere s.build in (${build:sqlstring}) and s.os in (${os:sqlstring}) and s.operation in (${operation:sqlstring}) and s.wall_ms is not null\ngroup by v.time, 2\norder by 1, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "showPoints": "always",
+            "pointSize": 7,
+            "spanNulls": true,
+            "fillOpacity": 0,
+            "scaleDistribution": {
+              "type": "log",
+              "log": 10
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Throughput",
+      "description": "Million triangles processed per second (median), for operations that report their model size. Each point is a version, placed on the day it first appeared (the dashed markers name them). Medians over every machine that sent it: a version run mostly on faster hardware looks faster - narrow down with the OS filter.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "with v as (\n  select build, app_version, at as time from dash_versions\n  where build in (${build:sqlstring}) and $__timeFilter(at)\n)\nselect v.time, s.operation as metric, percentile_cont(0.5) within group (order by s.triangles / s.wall_ms / 1e3) as value\nfrom dash_samples s\njoin v using (build, app_version)\nwhere s.build in (${build:sqlstring}) and s.os in (${os:sqlstring}) and s.operation in (${operation:sqlstring}) and s.triangles > 0 and s.wall_ms > 0\ngroup by v.time, 2\norder by 1, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "showPoints": "always",
+            "pointSize": 7,
+            "spanNulls": true,
+            "fillOpacity": 0,
+            "axisSoftMin": 0
+          },
+          "decimals": 2,
+          "displayName": "${__field.labels.metric} (M triangles/s)"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "File throughput",
+      "description": "File bytes read or written per second (median), for operations that report their file size. Each point is a version, placed on the day it first appeared (the dashed markers name them). Medians over every machine that sent it: a version run mostly on faster hardware looks faster - narrow down with the OS filter.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 23,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "with v as (\n  select build, app_version, at as time from dash_versions\n  where build in (${build:sqlstring}) and $__timeFilter(at)\n)\nselect v.time, s.operation as metric, percentile_cont(0.5) within group (order by s.file_bytes / s.wall_ms * 1000) as value\nfrom dash_samples s\njoin v using (build, app_version)\nwhere s.build in (${build:sqlstring}) and s.os in (${os:sqlstring}) and s.operation in (${operation:sqlstring}) and s.file_bytes > 0 and s.wall_ms > 0\ngroup by v.time, 2\norder by 1, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "showPoints": "always",
+            "pointSize": 7,
+            "spanNulls": true,
+            "fillOpacity": 0,
+            "axisSoftMin": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Cores used vs total cores",
+      "description": "Median cores kept busy (CPU time / wall time) by the selected operations, and median logical cores of the machines they ran on. Each point is a version, placed on the day it first appeared (the dashed markers name them). Medians over every machine that sent it: a version run mostly on faster hardware looks faster - narrow down with the OS filter.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "with v as (\n  select build, app_version, at as time from dash_versions\n  where build in (${build:sqlstring}) and $__timeFilter(at)\n)\nselect v.time, 'cores used' as metric, percentile_cont(0.5) within group (order by s.cores) as value\nfrom dash_samples s join v using (build, app_version)\nwhere s.build in (${build:sqlstring}) and s.os in (${os:sqlstring}) and s.operation in (${operation:sqlstring}) and s.cores is not null\ngroup by v.time\nunion all\nselect v.time, 'total cores', percentile_cont(0.5) within group (order by s.logical_cores)\nfrom dash_samples s join v using (build, app_version)\nwhere s.build in (${build:sqlstring}) and s.os in (${os:sqlstring}) and s.operation in (${operation:sqlstring}) and s.logical_cores is not null\ngroup by v.time\norder by 1, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "showPoints": "always",
+            "pointSize": 7,
+            "spanNulls": true,
+            "fillOpacity": 0,
+            "axisSoftMin": 0
+          },
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Parallel efficiency",
+      "description": "Median share of the machine's cores each operation used (cores used / total cores); 100 % = every core busy for the whole call. Each point is a version, placed on the day it first appeared (the dashed markers name them). Medians over every machine that sent it: a version run mostly on faster hardware looks faster - narrow down with the OS filter.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 32,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "with v as (\n  select build, app_version, at as time from dash_versions\n  where build in (${build:sqlstring}) and $__timeFilter(at)\n)\nselect v.time, s.operation as metric, percentile_cont(0.5) within group (order by s.cores / s.logical_cores) as value\nfrom dash_samples s\njoin v using (build, app_version)\nwhere s.build in (${build:sqlstring}) and s.os in (${os:sqlstring}) and s.operation in (${operation:sqlstring}) and s.cores is not null and s.logical_cores > 0\ngroup by v.time, 2\norder by 1, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "showPoints": "always",
+            "pointSize": 7,
+            "spanNulls": true,
+            "fillOpacity": 0,
+            "axisSoftMin": 0
+          },
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Throughput per core used",
+      "description": "Million triangles per second for each core the operation kept busy (median): how well the work itself got faster, apart from using more cores. Each point is a version, placed on the day it first appeared (the dashed markers name them). Medians over every machine that sent it: a version run mostly on faster hardware looks faster - narrow down with the OS filter.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 41,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "with v as (\n  select build, app_version, at as time from dash_versions\n  where build in (${build:sqlstring}) and $__timeFilter(at)\n)\nselect v.time, s.operation as metric, percentile_cont(0.5) within group (order by s.triangles / s.wall_ms / 1e3 / s.cores) as value\nfrom dash_samples s\njoin v using (build, app_version)\nwhere s.build in (${build:sqlstring}) and s.os in (${os:sqlstring}) and s.operation in (${operation:sqlstring}) and s.triangles > 0 and s.wall_ms > 0 and s.cores > 0\ngroup by v.time, 2\norder by 1, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "showPoints": "always",
+            "pointSize": 7,
+            "spanNulls": true,
+            "fillOpacity": 0,
+            "axisSoftMin": 0
+          },
+          "decimals": 3,
+          "displayName": "${__field.labels.metric} (M triangles/s/core)"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "CPU time per million triangles",
+      "description": "Processor time spent per million triangles (median), all cores added up: the total work, however it is spread. Each point is a version, placed on the day it first appeared (the dashed markers name them). Medians over every machine that sent it: a version run mostly on faster hardware looks faster - narrow down with the OS filter.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 41,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "with v as (\n  select build, app_version, at as time from dash_versions\n  where build in (${build:sqlstring}) and $__timeFilter(at)\n)\nselect v.time, s.operation as metric, percentile_cont(0.5) within group (order by s.cpu_ms / s.triangles * 1e6) as value\nfrom dash_samples s\njoin v using (build, app_version)\nwhere s.build in (${build:sqlstring}) and s.os in (${os:sqlstring}) and s.operation in (${operation:sqlstring}) and s.triangles > 0 and s.cpu_ms is not null\ngroup by v.time, 2\norder by 1, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "showPoints": "always",
+            "pointSize": 7,
+            "spanNulls": true,
+            "fillOpacity": 0,
+            "axisSoftMin": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Memory per million triangles",
+      "description": "Resident memory added per million triangles (median). Each point is a version, placed on the day it first appeared (the dashed markers name them). Medians over every machine that sent it: a version run mostly on faster hardware looks faster - narrow down with the OS filter.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 50,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "with v as (\n  select build, app_version, at as time from dash_versions\n  where build in (${build:sqlstring}) and $__timeFilter(at)\n)\nselect v.time, s.operation as metric, percentile_cont(0.5) within group (order by s.ram_delta_bytes / s.triangles * 1e6) as value\nfrom dash_samples s\njoin v using (build, app_version)\nwhere s.build in (${build:sqlstring}) and s.os in (${os:sqlstring}) and s.operation in (${operation:sqlstring}) and s.triangles > 0 and s.ram_delta_bytes is not null\ngroup by v.time, 2\norder by 1, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "showPoints": "always",
+            "pointSize": 7,
+            "spanNulls": true,
+            "fillOpacity": 0,
+            "axisSoftMin": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Longest UI freeze (90th percentile)",
+      "description": "The longest the interface went without drawing a frame during a call; 9 calls in 10 freeze less. Above the dashed line (100 ms) a freeze is noticeable. Each point is a version, placed on the day it first appeared (the dashed markers name them). Medians over every machine that sent it: a version run mostly on faster hardware looks faster - narrow down with the OS filter.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 50,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "with v as (\n  select build, app_version, at as time from dash_versions\n  where build in (${build:sqlstring}) and $__timeFilter(at)\n)\nselect v.time, s.operation as metric, percentile_cont(0.9) within group (order by s.longest_frame_ms) as value\nfrom dash_samples s\njoin v using (build, app_version)\nwhere s.build in (${build:sqlstring}) and s.os in (${os:sqlstring}) and s.operation in (${operation:sqlstring}) and s.longest_frame_ms is not null\ngroup by v.time, 2\norder by 1, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "showPoints": "always",
+            "pointSize": 7,
+            "spanNulls": true,
+            "fillOpacity": 0,
+            "axisSoftMin": 0,
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 100
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Page faults per second",
+      "description": "OS overhead: page faults per second of call (median), per operation. Each point is a version, placed on the day it first appeared (the dashed markers name them). Medians over every machine that sent it: a version run mostly on faster hardware looks faster - narrow down with the OS filter.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 59,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "with v as (\n  select build, app_version, at as time from dash_versions\n  where build in (${build:sqlstring}) and $__timeFilter(at)\n)\nselect v.time, s.operation as metric, percentile_cont(0.5) within group (order by s.page_faults / s.wall_ms * 1000) as value\nfrom dash_samples s\njoin v using (build, app_version)\nwhere s.build in (${build:sqlstring}) and s.os in (${os:sqlstring}) and s.operation in (${operation:sqlstring}) and s.page_faults is not null and s.wall_ms > 0\ngroup by v.time, 2\norder by 1, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "showPoints": "always",
+            "pointSize": 7,
+            "spanNulls": true,
+            "fillOpacity": 0,
+            "axisSoftMin": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Context switches per second",
+      "description": "OS overhead: involuntary context switches (the OS took the core away) per second of call (median), per operation. Voluntary switches are only reported on Linux. Each point is a version, placed on the day it first appeared (the dashed markers name them). Medians over every machine that sent it: a version run mostly on faster hardware looks faster - narrow down with the OS filter.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 59,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "with v as (\n  select build, app_version, at as time from dash_versions\n  where build in (${build:sqlstring}) and $__timeFilter(at)\n)\nselect v.time, s.operation as metric, percentile_cont(0.5) within group (order by s.involuntary_ctx_switches / s.wall_ms * 1000) as value\nfrom dash_samples s\njoin v using (build, app_version)\nwhere s.build in (${build:sqlstring}) and s.os in (${os:sqlstring}) and s.operation in (${operation:sqlstring}) and s.involuntary_ctx_switches is not null and s.wall_ms > 0\ngroup by v.time, 2\norder by 1, 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "showPoints": "always",
+            "pointSize": 7,
+            "spanNulls": true,
+            "fillOpacity": 0,
+            "axisSoftMin": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "table",
+      "title": "Versions",
+      "description": "Every version shown: its build, the day it first appeared, how many calls and machine configurations it measured, and whether it shares hardware with the reference group (only then does it get a speed index).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "splinter3d-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 68,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "splinter3d-pg"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "select v.app_version as \"Version\", v.build as \"Build\", v.first_seen as \"First seen\", v.samples as \"Samples\",\n       si.configurations as \"Configurations\", case when si.comparable then 'yes' else 'no' end as \"Comparable\",\n       si.speed_index as \"Speed index\"\nfrom dash_versions v\njoin speed_index(array[${build:sqlstring}], array[${os:sqlstring}], array[${operation:sqlstring}], $__timeFrom(), $__timeTo()) si on si.build = v.build and si.app_version = v.app_version\norder by v.version_rank desc, v.build"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "First seen"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "time:YYYY-MM-DD"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Speed index"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true
+      }
+    }
+  ]
+}
