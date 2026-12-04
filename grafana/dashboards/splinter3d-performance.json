@@ -877,7 +877,7 @@
     },
     {
       "type": "barchart",
-      "title": "Parallel efficiency by version",
+      "title": "CPU utilization by version",
       "description": "Median share of the machine's cores the operation used (cores used / total cores). 100 % = every core busy for the whole call.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
@@ -899,7 +899,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "select version, \"parallel efficiency\" from (\n  select s.app_version as version, percentile_cont(0.5) within group (order by s.cores / s.logical_cores) as \"parallel efficiency\",\n         max(s.version_rank) as rank\n  from dash_samples s\n  where s.build in (${build:sqlstring}) and s.os in (${os:sqlstring}) and s.operation = '${operation}' and s.cores is not null and s.logical_cores > 0\n  group by s.app_version\n) v\norder by rank, version"
+          "rawSql": "select version, \"CPU utilization\" from (\n  select s.app_version as version, percentile_cont(0.5) within group (order by s.cores / s.logical_cores) as \"CPU utilization\",\n         max(s.version_rank) as rank\n  from dash_samples s\n  where s.build in (${build:sqlstring}) and s.os in (${os:sqlstring}) and s.operation = '${operation}' and s.cores is not null and s.logical_cores > 0\n  group by s.app_version\n) v\norder by rank, version"
         }
       ],
       "fieldConfig": {

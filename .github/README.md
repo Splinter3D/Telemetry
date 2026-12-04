@@ -79,7 +79,7 @@ are computed in the views.
   configurations; versions outside it get no index (*Comparable: no* in the Versions table). One
   curve per build;
 - wall time (median, 90th percentile), throughput (million triangles/s, file bytes/s),
-  throughput per core used, cores used vs total cores, parallel efficiency (cores used / total
+  throughput per core used, cores used vs total cores, CPU utilization (cores used / total
   cores), CPU time and memory per million triangles, longest UI freeze, page faults and context
   switches per second.
 

@@ -724,7 +724,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Parallel efficiency",
+      "title": "CPU utilization",
       "description": "Median share of the machine's cores each operation used (cores used / total cores); 100 % = every core busy for the whole call. Each point is a version, placed on the day it first appeared (the dashed markers name them). Medians over every machine that sent it: a version run mostly on faster hardware looks faster - narrow down with the OS filter.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
