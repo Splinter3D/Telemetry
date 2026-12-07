@@ -81,11 +81,15 @@ export function createStore(pool) {
       }
     },
 
-    /** Deletes samples older than `months`, then the configurations no sample uses any more. */
+    /**
+     * Deletes samples older than `months`, then the configurations no sample uses any more.
+     * The "ci" channel is kept: the project's own benchmarks, not user telemetry.
+     */
     async purgeOlderThan(months) {
-      await pool.query('delete from samples where at < now() - make_interval(months => $1)', [
-        months,
-      ]);
+      await pool.query(
+        `delete from samples where at < now() - make_interval(months => $1) and channel <> 'ci'`,
+        [months],
+      );
       await pool.query(
         'delete from machines m where not exists (select 1 from samples s where s.machine_id = m.id)',
       );
