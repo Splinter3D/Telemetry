@@ -23,11 +23,19 @@ const releasedVersions = (process.env.RELEASED_VERSIONS ?? '')
   .map((version) => version.trim())
   .filter(Boolean);
 const dailySamples = Number(process.env.DAILY_SAMPLES_PER_ADDRESS || 20_000);
+// Pre-shared with the performance CI: the only writer of the "ci" channel.
+const ciToken = process.env.CI_INGEST_TOKEN || undefined;
+if (ciToken && ciToken.length < 32) {
+  console.error('CI_INGEST_TOKEN must be at least 32 characters');
+  process.exit(1);
+}
 
-const server = createApp({ store, releasedVersions, dailyLimit: { samples: dailySamples } }).listen(
-  port,
-  () => console.log(`telemetry API listening on :${port}`),
-);
+const server = createApp({
+  store,
+  releasedVersions,
+  dailyLimit: { samples: dailySamples },
+  ciToken,
+}).listen(port, () => console.log(`telemetry API listening on :${port}`));
 
 // Retention: at start, then daily.
 async function purge() {

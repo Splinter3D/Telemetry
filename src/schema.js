@@ -34,6 +34,25 @@ const Sample = z
   })
   .strict();
 
+// Semver only: the dashboard sorts versions by their numeric core.
+const SemVer = z
+  .string()
+  .max(32)
+  .regex(
+    /^\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/,
+  );
+
+const Machine = z
+  .object({
+    os: machineText.optional(),
+    os_version: machineText.optional(),
+    arch: machineText.optional(),
+    cpu_model: machineText.optional(),
+    logical_cores: count.optional(),
+    ram_bytes: count.optional(),
+  })
+  .strict();
+
 /**
  * A report as Splinter3D sends it to POST /v1/reports (wire format, schema 1).
  * Absent metrics are left undefined; unknown keys are refused, so nothing the
@@ -43,28 +62,28 @@ const Sample = z
 export const ReportSchema = z
   .object({
     schema: z.literal(1),
+    app: z.object({ version: SemVer, channel: z.enum(['release', 'dev']) }).strict(),
+    machine: Machine,
+    samples: z.array(Sample).min(1).max(MAX_SAMPLES),
+  })
+  .strict();
+
+/**
+ * A report of the performance CI (ci.splinter3d.com) to POST /v1/ci/reports: the same wire
+ * format, in the protected "ci" channel. Its machine is the benchmark VM (os_version holds
+ * its template version). Versions: a release or RC ("0.3.0", "0.3.0-rc.6"), or a dev head
+ * ("dev-<commit>"). Sample times are when the CI first saw the build, possibly long ago.
+ */
+export const CiReportSchema = z
+  .object({
+    schema: z.literal(1),
     app: z
       .object({
-        // Semver only: the dashboard sorts versions by their numeric core.
-        version: z
-          .string()
-          .max(32)
-          .regex(
-            /^\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/,
-          ),
-        channel: z.enum(['release', 'dev']),
+        version: z.union([SemVer, z.string().regex(/^dev-[0-9a-f]{7,40}$/)]),
+        channel: z.literal('ci'),
       })
       .strict(),
-    machine: z
-      .object({
-        os: machineText.optional(),
-        os_version: machineText.optional(),
-        arch: machineText.optional(),
-        cpu_model: machineText.optional(),
-        logical_cores: count.optional(),
-        ram_bytes: count.optional(),
-      })
-      .strict(),
+    machine: Machine,
     samples: z.array(Sample).min(1).max(MAX_SAMPLES),
   })
   .strict();

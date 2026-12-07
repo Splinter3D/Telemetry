@@ -9,7 +9,7 @@ privacy page. The same nginx front also serves the static `www.splinter3d.com` l
 | --------- | ----------------------- | -------------------------------------------------------------------------- |
 | `api`     | built from `Dockerfile` | Node/Express: `POST /v1/reports` (validates, stores), `GET /healthz`       |
 | `db`      | `postgres:19-alpine`    | `machines` (hardware configurations)/`samples` tables, `dash_*` views (`migrations/`) |
-| `grafana` | `grafana/grafana-oss`   | two dashboards, public read-only (anonymous viewer): *Splinter3D performance* (by operation) and *Splinter3D performance by version* (curves) |
+| `grafana` | `grafana/grafana-oss`   | three dashboards, public read-only (anonymous viewer): *Splinter3D performance* (by operation), *Splinter3D performance by version* (curves) and *Splinter3D CI benchmarks* (the performance CI's results) |
 | `web`     | built from `web/Dockerfile` | nginx: `www.splinter3d.com` (the landing page, built from `landing/`); `perf.splinter3d.com`: `/privacy/` (static), everything else → Grafana |
 
 ## Run it
@@ -52,7 +52,8 @@ Grafana's anonymous viewers can send any SQL to its datasource, so its database 
 (`grafana_reader`) reads only three views (`migrations/005_builds_and_versions.sql`):
 `dash_samples` (dates rounded to the day; OS, arch, CPU model, core count and RAM rounded to a
 power of two, no OS version), `dash_configurations` (configuration counts) and `dash_versions`
-(one row per version: build, first day seen, sample count), with a 5 s
+(one row per version: build, first day seen, sample count), plus `dash_ci` (the performance CI's
+benchmarks, `migrations/007_ci_channel.sql`), with a 5 s
 statement timeout and 5 connections at most. Never grant it the raw tables. Reports carry no file names, paths or user names:
 unknown fields are rejected. What is collected is described to users at
 [`web/privacy/index.html`](../web/privacy/index.html), served at `https://perf.splinter3d.com/privacy`.
@@ -101,6 +102,26 @@ API limits what a forger can do to the public charts instead:
   app retries later), on top of 60 requests a minute. Counts are kept in memory under a keyed
   hash of the address, never the address; the app itself records at most 1000 samples a day;
 - to clean up, delete the offending rows in `samples` (by time range, version, operation...).
+
+## The `ci` channel (performance CI)
+
+The performance CI ([CI-Server](https://github.com/Splinter3D/CI-Server), `ci.splinter3d.com`)
+measures every dev head, RC and release on its fixed benchmark VM and writes the results here,
+in the **protected `ci` channel**, through `POST /v1/ci/reports` with
+`Authorization: Bearer <CI_INGEST_TOKEN>`. The token is pre-shared: the CI server's
+`PERF_INGEST_TOKEN`. Without `CI_INGEST_TOKEN` the endpoint does not exist. A wrong token gets
+`401`, and the public `/v1/reports` refuses the `ci` channel.
+
+- **Format:** the same wire format (`CiReportSchema`). The machine is the benchmark VM, with its
+  template version in `os_version`. Versions are `0.3.0`, `0.3.0-rc.6` or `dev-<commit>`.
+  Operations are `ci.<scenario>.<action>`, plus `ci.<scenario>.total`. Each sample's time is
+  when the CI first saw the build. Sample ids are derived from the CI run, so a resent report
+  is stored once.
+- **Isolation:** it is not user telemetry, so it stays out of every public view and of
+  `speed_index()` (`sample_builds` filters it out), and the 24-month retention does not
+  purge it.
+- **Dashboard:** *Splinter3D CI benchmarks* (`grafana/dashboards/splinter3d-ci.json`,
+  `perf.splinter3d.com/d/splinter3d-ci`) graphs it per environment, from the `dash_ci` view.
 
 ## Wire format
 

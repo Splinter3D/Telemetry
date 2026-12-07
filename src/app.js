@@ -1,8 +1,8 @@
-import { createHmac, randomBytes } from 'node:crypto';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import express from 'express';
 import { rateLimit as limiter } from 'express-rate-limit';
 import { plausibleSamples } from './plausible.js';
-import { ReportSchema } from './schema.js';
+import { CiReportSchema, ReportSchema } from './schema.js';
 
 const invalid = { error: 'invalid report' };
 const unavailable = { error: 'unavailable' };
@@ -22,20 +22,31 @@ function accessLog(req, res, next) {
 
 const DAY_MS = 86_400_000;
 
+/** Compares a bearer token with the expected one in constant time (whatever their lengths). */
+function tokenMatches(header, expected) {
+  const match = /^Bearer (\S+)$/.exec(header ?? '');
+  if (!match) return false;
+  const digest = (value) => createHash('sha256').update(value).digest();
+  return timingSafeEqual(digest(match[1]), digest(expected));
+}
+
 /**
  * The ingest API.
  * @param {{ store: { insertReport(report): Promise<void>, ping(): Promise<void> },
  *           rateLimit?: { windowMs: number, limit: number },
  *           dailyLimit?: { samples: number, now?: () => number },
- *           releasedVersions?: string[] }} options
+ *           releasedVersions?: string[], ciToken?: string }} options
  *   dailyLimit: samples one address may have stored a day (beyond: 429, the app retries later);
- *   releasedVersions: see plausibleSamples
+ *   releasedVersions: see plausibleSamples;
+ *   ciToken: the pre-shared token of POST /v1/ci/reports (the performance CI); unset, that
+ *   endpoint does not exist
  */
 export function createApp({
   store,
   rateLimit = { windowMs: 60_000, limit: 60 },
   dailyLimit = { samples: 20_000 },
   releasedVersions = [],
+  ciToken,
 }) {
   const app = express();
   const now = dailyLimit.now ?? Date.now;
@@ -99,6 +110,31 @@ export function createApp({
       res.status(202).json(outcome);
     },
   );
+
+  // The performance CI's benchmarks, in the protected "ci" channel: only with the token.
+  // Trusted, so none of the public endpoint's plausibility or daily limits apply.
+  if (ciToken)
+    app.post(
+      '/v1/ci/reports',
+      limiter({ ...rateLimit, standardHeaders: 'draft-7', legacyHeaders: false }),
+      (req, res, next) =>
+        tokenMatches(req.get('authorization'), ciToken)
+          ? next()
+          : res.status(401).json({ error: 'unauthorized' }),
+      (req, res, next) => (req.is('application/json') ? next() : res.status(415).json(invalid)),
+      express.json({ limit: '1mb' }),
+      async (req, res) => {
+        const parsed = CiReportSchema.safeParse(req.body);
+        if (!parsed.success) return res.status(400).json(invalid);
+        try {
+          await store.insertReport(parsed.data);
+        } catch (error) {
+          console.error(`CI ingest failed: ${error.message}`);
+          return res.status(503).json(unavailable);
+        }
+        res.status(202).json({ accepted: parsed.data.samples.length, dropped: 0 });
+      },
+    );
 
   app.use((_req, res) => res.status(404).json({ error: 'not found' }));
 

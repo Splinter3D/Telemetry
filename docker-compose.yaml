@@ -33,6 +33,7 @@ services:
       PORT: 8080
       RELEASED_VERSIONS: ${RELEASED_VERSIONS:-}
       DAILY_SAMPLES_PER_ADDRESS: ${DAILY_SAMPLES_PER_ADDRESS:-20000}
+      CI_INGEST_TOKEN: ${CI_INGEST_TOKEN:-}
     depends_on:
       db:
         condition: service_healthy
