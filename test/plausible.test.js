@@ -11,6 +11,16 @@ test('a sample as the app sends it is kept', () => {
   assert.equal(kept(validReport()), 1);
 });
 
+test("the viewer's samples are kept", () => {
+  for (const operation of [
+    'viewer.display',
+    'viewer.display.prepare',
+    'viewer.pick_index',
+    'model.shown',
+  ])
+    assert.equal(kept(withSample(validReport(), { operation })), 1, operation);
+});
+
 const implausible = {
   'an operation the app does not measure': { operation: 'made.up' },
   'a time more than a day ahead': { at: new Date(Date.now() + 2 * 86_400_000).toISOString() },

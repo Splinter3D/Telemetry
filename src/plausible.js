@@ -5,13 +5,25 @@
  * dropped quietly, never refused, so a real app is never stuck retrying.
  */
 
-/** What the app measures (Dispatcher operation names). Add new ones here, or their samples are dropped. */
+/**
+ * What the app measures: Dispatcher operation names (viewer.display.prepare:
+ * a large mesh's display data, prepared off the UI thread; viewer.pick_index:
+ * the click index, i.e. time until precise picking), plus the viewer's own
+ * samples (viewer.display: the display step on the UI thread, whose
+ * longest_frame_ms is how long the UI froze; model.shown: a new model's import
+ * plus display, i.e. time to model shown). Add new ones here, or their samples
+ * are dropped.
+ */
 export const KNOWN_OPERATIONS = new Set([
   'model.convert',
   'model.export',
   'model.import',
   'model.import.large',
   'model.precision',
+  'model.shown',
+  'viewer.display',
+  'viewer.display.prepare',
+  'viewer.pick_index',
 ]);
 
 /** Samples older than this many months are deleted (see store.purgeOlderThan): none older is taken in. */
