@@ -14,6 +14,7 @@ import {
 } from '../constants/sceneConfig';
 import { Palette } from '../constants/palette';
 import { clamp, degToRad, easeInOutCubic, lerp, scalePos, viewportScale } from '../utils/math';
+import { prefersReducedMotion } from '../utils/scroll';
 
 const initialRotations = START_PARTS.map(
     (p) => new THREE.Euler(degToRad(p.rotation.x), degToRad(p.rotation.y), degToRad(p.rotation.z), 'YXZ')
@@ -138,6 +139,7 @@ export function useLandingAnimation({
         loadPart('/stl/DB.stl', palette.ORANGE, 1);
 
         const scrollRef = { value: 0 };
+        const reducedMotion = prefersReducedMotion();
         let animEnd = 0;
         const readScrollSpaceVH = () => {
             try {
@@ -285,7 +287,8 @@ export function useLandingAnimation({
             const headerT = easeInOutCubic(headerRaw);
             const isAtFinalStage = headerRaw >= 0.999;
             const holdProgress = 0;
-            const time = performance.now() * 0.0006;
+            // The idle wobble; the rest only moves with the scroll.
+            const time = reducedMotion ? 0 : performance.now() * 0.0006;
             const viewScale = viewportScale();
             const spinT = 1 - mergeEased;
             const rotationFactor = isAtFinalStage ? 0 : spinT * spinT + (1 - headerRaw) * holdProgress * 0.06;

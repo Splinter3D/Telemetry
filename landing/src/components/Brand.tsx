@@ -4,12 +4,12 @@ import { Wordmark } from './Wordmark';
 
 type Props = {
     palette: Palette;
-    ariaLabel?: string;
     className?: string;
 } & Pick<HTMLAttributes<HTMLDivElement>, 'onMouseEnter' | 'onMouseLeave' | 'onClick'>;
 
-export const Brand = forwardRef<HTMLDivElement, Props>(({ palette, ariaLabel = 'Splinter3D', className, onMouseEnter, onMouseLeave, onClick }, ref) => (
-    <div id="brand" className={className} aria-label={ariaLabel} onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave} onClick={onClick} ref={ref}>
+/** The animated logo: decorative, the intro and the navigation have it as text. */
+export const Brand = forwardRef<HTMLDivElement, Props>(({ palette, className, onMouseEnter, onMouseLeave, onClick }, ref) => (
+    <div id="brand" className={className} aria-hidden="true" onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave} onClick={onClick} ref={ref}>
         <div className="brand-inner">
             <Wordmark palette={palette} className="brand-text" />
         </div>

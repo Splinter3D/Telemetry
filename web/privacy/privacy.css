@@ -44,6 +44,7 @@
   --hov-border: rgba(249, 163, 57, 0.25);
   --text: var(--light-blue);
   --muted: var(--light-gray);
+  --orange-text: var(--orange);
   color-scheme: dark;
 }
 
@@ -56,6 +57,7 @@
     --hov-border: rgba(249, 163, 57, 0.5);
     --text: #2c3142;
     --muted: #5e5768;
+    --orange-text: #945600;
     color-scheme: light;
   }
 }
@@ -134,7 +136,7 @@ body {
 }
 
 .legal__back:hover {
-  color: var(--orange);
+  color: var(--orange-text);
   transform: translateX(-4px);
 }
 
@@ -186,7 +188,7 @@ body {
   margin: 0;
   font-size: clamp(17px, 1.2vw + 6px, 22px);
   font-weight: 700;
-  color: var(--orange);
+  color: var(--orange-text);
   letter-spacing: -0.01em;
 }
 
@@ -211,7 +213,7 @@ body {
 }
 
 .legal__section-content a:hover {
-  color: var(--orange);
+  color: var(--orange-text);
 }
 
 .legal__section-content code {
@@ -234,7 +236,7 @@ body {
 }
 
 .legal__list-item::marker {
-  color: var(--orange);
+  color: var(--orange-text);
 }
 
 .legal__footer {

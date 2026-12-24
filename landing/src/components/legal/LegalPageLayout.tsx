@@ -16,8 +16,8 @@ export function LegalPageLayout({ title, lastUpdate, children }: Props) {
     }, []);
 
     return (
-        <div className="legal">
-            <header className="legal__header">
+        <main className="legal">
+            <div className="legal__header">
                 <Link to="/#hero" className="legal__back" aria-label={t('legal.backHome')}>
                     ← {t('legal.backHome')}
                 </Link>
@@ -25,13 +25,13 @@ export function LegalPageLayout({ title, lastUpdate, children }: Props) {
                 <p className="legal__update">
                     {t('legal.lastUpdate')} {lastUpdate}
                 </p>
-            </header>
-            <main className="legal__body">{children}</main>
-            <footer className="legal__footer">
+            </div>
+            <div className="legal__body">{children}</div>
+            <div className="legal__footer">
                 <Link to="/#hero" className="legal__back" aria-label={t('legal.backHome')}>
                     ← {t('legal.backHome')}
                 </Link>
-            </footer>
-        </div>
+            </div>
+        </main>
     );
 }

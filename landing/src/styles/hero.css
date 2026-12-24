@@ -88,7 +88,7 @@
 }
 
 .hero__headline-accent {
-    color: var(--orange);
+    color: var(--orange-text);
     position: relative;
 }
 
@@ -259,7 +259,7 @@
     width: clamp(32px, 3vw, 44px);
     height: clamp(32px, 3vw, 44px);
     margin-bottom: clamp(12px, 1.2vw, 18px);
-    color: var(--orange);
+    color: var(--orange-text);
 }
 
 .hero__feature-icon svg {

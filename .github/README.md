@@ -47,8 +47,9 @@ The API never stores or logs client addresses (access logs hold method, path, st
 duration only; nginx logs no address either). **Nothing in front may log them either**, or the privacy page's
 promise is broken: keep `cloudflared` at its default `info` log level (`debug` logs request headers,
 which hold the address). Grafana would keep a table of anonymous devices (browser fingerprint, address,
-browser): nginx strips the headers it needs (`web/grafana-proxy.conf`), so always publish Grafana
-through nginx. HTML pages are sent with `Cache-Control: no-transform`, which stops Cloudflare from
+browser): our image removes the code that computes the fingerprint (`grafana/remove-fingerprint.sh`; the
+build fails if a new Grafana version changes it), and nginx strips the headers it needs
+(`web/grafana-proxy.conf`), so always publish Grafana through nginx. HTML pages are sent with `Cache-Control: no-transform`, which stops Cloudflare from
 adding its scripts to them.
 
 Grafana's anonymous viewers can send any SQL to its datasource, so its database role

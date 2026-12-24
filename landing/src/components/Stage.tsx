@@ -7,6 +7,7 @@ type Props = {
 export const Stage = forwardRef<HTMLDivElement, Props>(({ className, onMouseEnter, onMouseLeave, onClick }, ref) => (
 	<div
 		id="stage"
+		aria-hidden="true"
 		className={className}
 		onMouseEnter={onMouseEnter}
 		onMouseLeave={onMouseLeave}

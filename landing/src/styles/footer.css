@@ -55,7 +55,7 @@
 }
 
 .footer__brand-accent {
-    color: var(--orange);
+    color: var(--orange-text);
 }
 
 .footer__tagline {
@@ -93,7 +93,7 @@
 }
 
 .footer__link:hover {
-    color: var(--orange);
+    color: var(--orange-text);
 }
 
 /* --- Bottom bar --- */
@@ -132,7 +132,7 @@
 }
 
 .footer__bottom-link:hover {
-    color: var(--orange);
+    color: var(--orange-text);
 }
 
 /* ═══════════════════════════════════════════════

@@ -60,7 +60,7 @@
 }
 
 .wiki__back-home:hover {
-    color: var(--orange);
+    color: var(--orange-text);
     transform: translateX(-3px);
 }
 
@@ -370,7 +370,7 @@
 .wiki__markdown h3 {
     margin: 1.5em 0 0.6em;
     font-size: clamp(18px, 1.5vw, 24px);
-    color: var(--orange);
+    color: var(--orange-text);
     /* Utilise ta couleur d'accent pour guider l'œil */
 }
 
@@ -395,7 +395,7 @@
 }
 
 .wiki__markdown a:hover {
-    color: var(--orange);
+    color: var(--orange-text);
 }
 
 .wiki__markdown ul,
@@ -410,7 +410,7 @@
 }
 
 .wiki__markdown li::marker {
-    color: color-mix(in srgb, var(--orange) 70%, var(--text));
+    color: var(--orange-text);
 }
 
 .wiki__markdown blockquote {
@@ -484,7 +484,7 @@
 
 .wiki__copy-btn:hover {
     background: var(--surface-soft);
-    color: var(--orange);
+    color: var(--orange-text);
     border-color: var(--orange);
 }
 
@@ -599,7 +599,7 @@
 }
 
 .wiki__toc-link:hover {
-    color: var(--orange);
+    color: var(--orange-text);
 }
 
 
