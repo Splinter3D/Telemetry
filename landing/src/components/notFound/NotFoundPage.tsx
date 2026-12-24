@@ -10,7 +10,7 @@ export function NotFoundPage() {
     }, []);
 
     return (
-        <section className="legal not-found" aria-labelledby="not-found-title">
+        <main className="legal not-found" aria-labelledby="not-found-title">
             <div className="not-found__content">
                 <p className="not-found__code">404</p>
                 <h1 id="not-found-title" className="not-found__title">
@@ -23,6 +23,6 @@ export function NotFoundPage() {
                     </Link>
                 </div>
             </div>
-        </section>
+        </main>
     );
 }

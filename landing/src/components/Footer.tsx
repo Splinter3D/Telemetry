@@ -29,7 +29,7 @@ export function Footer() {
 
                 {/* Navigation */}
                 <div className="footer__column">
-                    <h4 className="footer__column-title">{t('footer.nav.title')}</h4>
+                    <h2 className="footer__column-title">{t('footer.nav.title')}</h2>
                     <a
                         href="/#hero"
                         className="footer__link"
@@ -65,7 +65,7 @@ export function Footer() {
 
                 {/* Legal */}
                 <div className="footer__column">
-                    <h4 className="footer__column-title">{t('footer.legal.title')}</h4>
+                    <h2 className="footer__column-title">{t('footer.legal.title')}</h2>
                     <Link to="/terms" className="footer__link">
                         {t('footer.legal.terms')}
                     </Link>
@@ -80,7 +80,7 @@ export function Footer() {
                 <p className="footer__copyright">
                     {t('footer.copyright', { year })}
                 </p>
-                <nav className="footer__bottom-links">
+                <nav className="footer__bottom-links" aria-label={t('footer.legal.title')}>
                     <Link to="/terms" className="footer__bottom-link">
                         {t('footer.legal.terms')}
                     </Link>

@@ -41,16 +41,16 @@ export const Navbar = forwardRef<HTMLElement, Props>(({ isVisible, innerRef, isI
     };
 
     return (
-        <header className={`top-navbar ${isVisible ? 'is-visible' : ''}`} aria-label={t('nav.primaryAria')} ref={ref}>
+        <header className={`top-navbar ${isVisible ? 'is-visible' : ''}`} ref={ref}>
             <div className="top-navbar__inner" ref={innerRef}>
                 {isInternalPage && (
                     <Link to="/" className="top-navbar__brand" aria-label={t('brand.aria')}>
-                        <img src="/images/logo/logo.png" alt="Splinter3D" className="top-navbar__brand-logo" />
+                        <img src="/images/logo/logo.png" alt="" className="top-navbar__brand-logo" />
                         <Wordmark palette={palette} className="top-navbar__brand-wordmark" />
                     </Link>
                 )}
 
-                <nav id="mobile-menu" className={`top-navbar__nav ${isOpen ? 'is-open' : ''}`}>
+                <nav id="mobile-menu" aria-label={t('nav.primaryAria')} className={`top-navbar__nav ${isOpen ? 'is-open' : ''}`}>
                     <a href="/#hero" className="top-navbar__link" onClick={(e) => handleSectionLinkClick(e, 'hero')}>{t('nav.home')}</a>
                     <a href="/#features" className="top-navbar__link" onClick={(e) => handleSectionLinkClick(e, 'features')}>{t('nav.features')}</a>
                     <a href="/#pricing" className="top-navbar__link" onClick={(e) => handleSectionLinkClick(e, 'pricing')}>{t('nav.pricing')}</a>

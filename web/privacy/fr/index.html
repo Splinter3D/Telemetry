@@ -143,11 +143,10 @@
               en premier.
             </p>
             <p>
-              Le tableau de bord fonctionne avec Grafana, installé sur notre serveur. Le code de
-              Grafana calcule une empreinte technique de votre navigateur et la joint à ses requêtes
-              : notre serveur l'écarte dès son arrivée, elle n'est donc ni utilisée ni enregistrée.
-              Grafana peut garder des préférences d'affichage dans le stockage local de votre
-              navigateur.
+              Le tableau de bord fonctionne avec Grafana, installé sur notre serveur. Grafana
+              calcule normalement une empreinte technique du navigateur de chaque visiteur : nous
+              avons retiré ce code, aucune empreinte n'est donc calculée. Grafana peut garder des
+              préférences d'affichage dans le stockage local de votre navigateur.
             </p>
             <p>
               Nous ne déposons aucun cookie chez les visiteurs. Cloudflare peut déposer des cookies

@@ -7,7 +7,7 @@ type Props = {
 
 export function Wordmark({ palette, className }: Props) {
     return (
-        <span className={className}>
+        <span className={className} role="img" aria-label="Splinter3D">
             <span style={{ color: palette.ORANGE }}>S</span>
             <span style={{ color: palette.ORANGE }}>p</span>
             <span style={{ color: palette.ORANGE }}>l</span>

@@ -16,4 +16,11 @@ i18n.use(initReactI18next).init({
     },
 });
 
+// The page's language: screen readers pick their voice from it.
+const setPageLanguage = (language: string) => {
+    if (typeof document !== 'undefined') document.documentElement.lang = language;
+};
+setPageLanguage(lng);
+i18n.on('languageChanged', setPageLanguage);
+
 export default i18n;

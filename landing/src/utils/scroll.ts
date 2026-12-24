@@ -1,3 +1,8 @@
+/** Whether the visitor asked their system for less motion. */
+export function prefersReducedMotion(): boolean {
+    return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 /**
  * Smoothly scrolls the document to the element with the given id.
  *
@@ -8,6 +13,6 @@ export function smoothScrollToId(id: string): void {
     if (typeof window === 'undefined') return;
     const el = document.getElementById(id);
     if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
     }
 }

@@ -87,7 +87,7 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.12em;
-    color: var(--orange);
+    color: var(--orange-text);
     background: var(--accent-soft);
     padding: 6px 14px;
     border-radius: 9999px;
@@ -105,7 +105,7 @@
 }
 
 .pricing__title-highlight {
-    color: var(--orange);
+    color: var(--orange-text);
     position: relative;
     display: inline-block;
 }
@@ -213,7 +213,7 @@
 }
 
 .pricing-card--pro .pricing-card__pill {
-    color: var(--orange);
+    color: var(--orange-text);
     background: var(--accent-soft);
     border-color: rgba(249, 163, 57, 0.35);
     font-weight: 700;
@@ -332,7 +332,7 @@
 }
 
 .pricing-card__icon--check {
-    color: var(--orange);
+    color: var(--orange-text);
     background: var(--accent-soft);
     padding: 3px;
 }

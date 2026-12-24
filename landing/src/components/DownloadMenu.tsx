@@ -67,7 +67,9 @@ export function DownloadMenu({ triggerLabel, triggerClassName, menuClassName, tr
         };
 
         const handleEscape = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') setIsOpen(false);
+            if (event.key !== 'Escape') return;
+            setIsOpen(false);
+            wrapperRef.current?.querySelector('button')?.focus();
         };
 
         document.addEventListener('mousedown', handlePointerDown);
@@ -84,7 +86,6 @@ export function DownloadMenu({ triggerLabel, triggerClassName, menuClassName, tr
             <button
                 type="button"
                 className={triggerClassName}
-                aria-haspopup="menu"
                 aria-expanded={isOpen}
                 onClick={() => setIsOpen((prev) => !prev)}
             >
@@ -92,13 +93,12 @@ export function DownloadMenu({ triggerLabel, triggerClassName, menuClassName, tr
                 {triggerIcon ? <span className="download-menu__trigger-icon">{triggerIcon}</span> : null}
             </button>
 
-            <div className={`download-menu__panel ${menuClassName ?? ''}`} role="menu" aria-hidden={!isOpen}>
+            <div className={`download-menu__panel ${menuClassName ?? ''}`}>
                 {DOWNLOAD_OPTIONS.map((option) => (
                     <a
                         key={option.key}
                         href={option.href}
                         className="download-menu__item"
-                        role="menuitem"
                         onClick={() => setIsOpen(false)}
                     >
                         <span className="download-menu__item-icon" aria-hidden="true">{option.icon}</span>

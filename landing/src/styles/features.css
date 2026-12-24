@@ -65,7 +65,7 @@
 }
 
 .features__headline-accent {
-    color: var(--orange);
+    color: var(--orange-text);
     position: relative;
 }
 
@@ -254,7 +254,7 @@
 .features__showcase-icon {
     width: clamp(36px, 3.5vw, 52px);
     height: clamp(36px, 3.5vw, 52px);
-    color: var(--orange);
+    color: var(--orange-text);
 }
 
 .features__showcase-icon svg {
@@ -285,7 +285,7 @@
     margin-top: clamp(4px, 0.5vw, 12px);
     font-size: clamp(14px, 0.9vw + 5px, 16px);
     font-weight: 600;
-    color: var(--orange);
+    color: var(--orange-text);
     text-decoration: none;
     cursor: pointer;
     transition: gap 250ms ease;
@@ -295,7 +295,7 @@ button.features__showcase-cta {
     background: transparent;
     border: none;
     padding: 0;
-    color: var(--orange);
+    color: var(--orange-text);
     font: inherit;
     cursor: pointer;
 }
@@ -393,7 +393,7 @@ button.features__showcase-cta:active {
 
 .features__showcase-nav:hover {
     border-color: var(--orange);
-    color: #ffffff;
+    color: var(--text);
     background: var(--nav-features-hover);
     box-shadow:
         0 14px 28px rgba(0, 0, 0, 0.34),
@@ -466,7 +466,7 @@ button.features__showcase-cta:active {
     width: clamp(28px, 2.5vw, 40px);
     height: clamp(28px, 2.5vw, 40px);
     margin-bottom: clamp(10px, 1vw, 16px);
-    color: var(--orange);
+    color: var(--orange-text);
 }
 
 .features__card-icon svg {

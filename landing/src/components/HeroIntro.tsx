@@ -12,7 +12,7 @@ export const HeroIntro = forwardRef<HTMLElement, Props>(({ palette }, ref) => {
 
     return (
         <section className="hero-intro" ref={ref} aria-label={t('heroIntro.aria')}>
-            <p className="hero-intro__eyebrow" aria-label={t('brand.aria')}>
+            <p className="hero-intro__eyebrow">
                 <Wordmark palette={palette} />
             </p>
             <h1 className="hero-intro__title">{t('heroIntro.title')}</h1>

@@ -52,6 +52,13 @@ export default function App() {
         setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
     }, []);
 
+    // The wiki sets its own, from the page shown.
+    useEffect(() => {
+        const titles: Record<string, string> = { '/': t('heroIntro.title'), '/terms': t('terms.title'), '/privacy': t('privacy.title') };
+        if (location.pathname.startsWith('/wiki')) return;
+        document.title = `${titles[location.pathname] ?? t('notFound.title')} · Splinter3D`;
+    }, [location.pathname, t]);
+
     useEffect(() => {
         document.body.dataset.theme = theme;
         window.localStorage.setItem('theme', theme);
@@ -69,7 +76,7 @@ export default function App() {
         const tryScroll = () => {
             const target = document.getElementById(targetId);
             if (target) {
-                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                smoothScrollToId(targetId);
                 return;
             }
 
@@ -122,7 +129,6 @@ export default function App() {
                             <HeroIntro palette={palette} ref={introRef} />
                             <Brand
                                 palette={palette}
-                                ariaLabel={t('brand.aria')}
                                 className={brandClassName}
                                 onMouseEnter={isInteractive ? handlePointerEnter : undefined}
                                 onMouseLeave={isInteractive ? handlePointerLeave : undefined}

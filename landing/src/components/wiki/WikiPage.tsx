@@ -216,6 +216,10 @@ export function WikiPage() {
             .find((item) => item.slug === page)?.title ?? meta?.title ?? t('wiki.onThisPage');
 
     useEffect(() => {
+        document.title = `${currentPageTitle} · Wiki · Splinter3D`;
+    }, [currentPageTitle]);
+
+    useEffect(() => {
         setIsNavOpen(false);
         setIsTocOpen(false);
     }, [category, page, language]);

@@ -39,7 +39,7 @@
 }
 
 .legal__back:hover {
-    color: var(--orange);
+    color: var(--orange-text);
     transform: translateX(-4px);
 }
 
@@ -97,7 +97,7 @@
     margin: 0;
     font-size: clamp(17px, 1.2vw + 6px, 22px);
     font-weight: 700;
-    color: var(--orange);
+    color: var(--orange-text);
     letter-spacing: -0.01em;
 }
 
@@ -121,6 +121,17 @@
     color: var(--muted);
 }
 
+/* Not the cross-link below, which has its own rule. */
+.legal__section-content a {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.legal__section-content a:hover {
+    color: var(--orange-text);
+}
+
 /* --- List --- */
 
 .legal__list {
@@ -138,7 +149,7 @@
 }
 
 .legal__list-item::marker {
-    color: var(--orange);
+    color: var(--orange-text);
 }
 
 /* --- Cross-link --- */
@@ -159,7 +170,7 @@
 }
 
 .legal__cross-link a:hover {
-    color: var(--orange);
+    color: var(--orange-text);
 }
 
 /* --- Footer --- */
