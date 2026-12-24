@@ -1,11 +1,11 @@
 export const termsTranslations = {
     fr: {
         title: 'Conditions Générales d\'Utilisation',
-        lastUpdate: '2 décembre 2026',
+        lastUpdate: '24 décembre 2026',
         presentation: {
             title: '1. Présentation',
-            p1: 'Le site Splinter3D (ci-après « le Site ») est édité par le projet Splinter3D, sans société, joignable à l\'adresse contact@splinter3d.com.',
-            p2: 'Le Site est hébergé sur un serveur administré par le projet Splinter3D lui-même.',
+            p1: 'Le site Splinter3D (ci-après « le Site ») est édité par le projet Splinter3D, sans société, composé de Camille Billard, Mathieu Barleon, Raphaël Petrequin, Titouan Pradoura et Attilio Jaeger, joignable à l\'adresse contact@splinter3d.com.',
+            p2: 'Le Site est hébergé sur un serveur administré par le projet Splinter3D lui-même, et diffusé par l\'intermédiaire de Cloudflare, Inc. (101 Townsend Street, San Francisco, CA 94107, États-Unis).',
         },
         object: {
             title: '2. Objet',
@@ -91,11 +91,11 @@ export const termsTranslations = {
     },
     en: {
         title: 'Terms & Conditions',
-        lastUpdate: '2 December 2026',
+        lastUpdate: '24 December 2026',
         presentation: {
             title: '1. About',
-            p1: 'The Splinter3D website (hereinafter "the Site") is published by the Splinter3D project, with no company behind it, reachable at contact@splinter3d.com.',
-            p2: 'The Site is hosted on a server administered by the Splinter3D project itself.',
+            p1: 'The Splinter3D website (hereinafter "the Site") is published by the Splinter3D project, with no company behind it, made up of Camille Billard, Mathieu Barleon, Raphaël Petrequin, Titouan Pradoura and Attilio Jaeger, reachable at contact@splinter3d.com.',
+            p2: 'The Site is hosted on a server administered by the Splinter3D project itself, and delivered through Cloudflare, Inc. (101 Townsend Street, San Francisco, CA 94107, United States).',
         },
         object: {
             title: '2. Purpose',

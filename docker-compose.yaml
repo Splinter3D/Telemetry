@@ -2,7 +2,7 @@
 # front serving the dashboard, its privacy page and the www.splinter3d.com landing page.
 # Copy .env.example to .env first.
 #
-# Host reverse proxy (TLS), keeping the Host header:
+# Cloudflare Tunnel (cloudflared on the host), keeping the Host header:
 #   telemetry.splinter3d.com                -> 127.0.0.1:${API_PORT}
 #   perf.splinter3d.com, www.splinter3d.com -> 127.0.0.1:${WEB_PORT}
 #   splinter3d.com (optional)               -> 127.0.0.1:${WEB_PORT} (redirects to www)
@@ -34,6 +34,12 @@ services:
       RELEASED_VERSIONS: ${RELEASED_VERSIONS:-}
       DAILY_SAMPLES_PER_ADDRESS: ${DAILY_SAMPLES_PER_ADDRESS:-20000}
       CI_INGEST_TOKEN: ${CI_INGEST_TOKEN:-}
+    # No personal data in it; capped all the same.
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
     depends_on:
       db:
         condition: service_healthy
@@ -51,8 +57,19 @@ services:
       GF_USERS_ALLOW_SIGN_UP: 'false'
       GF_ANALYTICS_REPORTING_ENABLED: 'false'
       GF_ANALYTICS_CHECK_FOR_UPDATES: 'false'
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: 'false'
+      GF_ANALYTICS_FEEDBACK_LINKS_ENABLED: 'false'
+      # Nothing loaded from, or sent to, third parties by visitors' browsers.
+      GF_SECURITY_DISABLE_GRAVATAR: 'true'
+      GF_NEWS_NEWS_FEED_ENABLED: 'false'
       GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/splinter3d-performance.json
       GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD}
+    # No personal data in it; capped all the same.
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
     volumes:
       - grafana-data:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
