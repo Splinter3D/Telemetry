@@ -12,7 +12,6 @@ import { featuresTranslations } from './resources/features';
 import { notFoundTranslations } from './resources/notFound';
 import { wikiTranslations } from './resources/wiki';
 import { faqTranslations } from './resources/faq';
-import { pricingTranslations } from './resources/pricing';
 
 const frTranslation = {
     nav: navTranslations.fr,
@@ -26,7 +25,6 @@ const frTranslation = {
     privacy: privacyTranslations.fr,
     heroIntro: heroIntroTranslations.fr,
     features: featuresTranslations.fr,
-    pricing: pricingTranslations.fr,
     notFound: notFoundTranslations.fr,
     wiki: wikiTranslations.fr,
     faq: faqTranslations.fr,
@@ -44,7 +42,6 @@ const enTranslation = {
     privacy: privacyTranslations.en,
     heroIntro: heroIntroTranslations.en,
     features: featuresTranslations.en,
-    pricing: pricingTranslations.en,
     notFound: notFoundTranslations.en,
     wiki: wikiTranslations.en,
     faq: faqTranslations.en,

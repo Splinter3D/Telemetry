@@ -45,13 +45,6 @@ export function Footer() {
                         {t('footer.nav.features')}
                     </a>
                     <a
-                        href="/#pricing"
-                        className="footer__link"
-                        onClick={(e) => handleNavClick(e, 'pricing')}
-                    >
-                        {t('footer.nav.pricing')}
-                    </a>
-                    <a
                         href="/#faq"
                         className="footer__link"
                         onClick={(e) => handleNavClick(e, 'faq')}
