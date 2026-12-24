@@ -19,7 +19,8 @@ cp .env.example .env    # then fill in the three passwords
 docker compose up -d --build
 ```
 
-Both published ports listen on `127.0.0.1` only; put the host's reverse proxy (TLS) in front:
+Both published ports listen on `127.0.0.1` only; a Cloudflare Tunnel
+(`cloudflared`, which carries the TLS traffic from Cloudflare) publishes them:
 
 | Public name                | Proxied to                    |
 | -------------------------- | ----------------------------- |
@@ -43,10 +44,12 @@ samples to a machine or a person over time (and there is nothing per person to e
 stored to the hour. Samples older than 24 months are deleted (at start, then daily).
 
 The API never stores or logs client addresses (access logs hold method, path, status and
-duration only; nginx logs no address either). **The host's reverse proxy must not log them
-either** (e.g. an access-log format without the client address), or the privacy page's promise
-is broken. Recent Grafana versions also keep a table of anonymous devices (with their address)
-for anonymous viewers: check what your Grafana version stores before going public.
+duration only; nginx logs no address either). **Nothing in front may log them either**, or the privacy page's
+promise is broken: keep `cloudflared` at its default `info` log level (`debug` logs request headers,
+which hold the address). Grafana would keep a table of anonymous devices (browser fingerprint, address,
+browser): nginx strips the headers it needs (`web/grafana-proxy.conf`), so always publish Grafana
+through nginx. HTML pages are sent with `Cache-Control: no-transform`, which stops Cloudflare from
+adding its scripts to them.
 
 Grafana's anonymous viewers can send any SQL to its datasource, so its database role
 (`grafana_reader`) reads only three views (`migrations/005_builds_and_versions.sql`):
@@ -56,8 +59,9 @@ power of two, no OS version), `dash_configurations` (configuration counts) and `
 benchmarks, `migrations/007_ci_channel.sql`), with a 5 s
 statement timeout and 5 connections at most. Never grant it the raw tables. Reports carry no file names, paths or user names:
 unknown fields are rejected. What is collected is described to users at
-[`web/privacy/index.html`](../web/privacy/index.html), served at `https://perf.splinter3d.com/privacy`.
-Keep it in step with any change to the wire format.
+[`web/privacy/index.html`](../web/privacy/index.html) and, in French,
+[`web/privacy/fr/index.html`](../web/privacy/fr/index.html), served at
+`https://perf.splinter3d.com/privacy`. Keep both in step with any change to the wire format.
 
 ## Dashboards
 
