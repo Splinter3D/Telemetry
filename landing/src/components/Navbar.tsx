@@ -53,7 +53,6 @@ export const Navbar = forwardRef<HTMLElement, Props>(({ isVisible, innerRef, isI
                 <nav id="mobile-menu" aria-label={t('nav.primaryAria')} className={`top-navbar__nav ${isOpen ? 'is-open' : ''}`}>
                     <a href="/#hero" className="top-navbar__link" onClick={(e) => handleSectionLinkClick(e, 'hero')}>{t('nav.home')}</a>
                     <a href="/#features" className="top-navbar__link" onClick={(e) => handleSectionLinkClick(e, 'features')}>{t('nav.features')}</a>
-                    <a href="/#pricing" className="top-navbar__link" onClick={(e) => handleSectionLinkClick(e, 'pricing')}>{t('nav.pricing')}</a>
                     <a href="/#faq" className="top-navbar__link" onClick={(e) => handleSectionLinkClick(e, 'faq')}>{t('nav.faq')}</a>
                     <Link to="/wiki" className="top-navbar__link" onClick={() => setIsOpen(false)}>{t('nav.wiki')}</Link>
                     <label className="top-navbar__lang-label" htmlFor="lang-switch">

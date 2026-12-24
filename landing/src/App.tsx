@@ -8,7 +8,6 @@ import { ScrollIndicator } from './components/ScrollIndicator';
 import { Stage } from './components/Stage';
 import { ThemeToggleFloating } from './components/ThemeToggleFloating';
 import { FaqSection } from './components/faq/FaqSection';
-import { PricingSection } from './components/pricing/PricingSection';
 import { FeaturesSection } from './components/features/FeaturesSection';
 import { TermsPage } from './components/legal/TermsPage';
 import { Footer } from './components/Footer';
@@ -140,7 +139,6 @@ export default function App() {
                                 <div className="scroll-space" aria-hidden="true" />
                                 <HeroSection />
                                 <FeaturesSection />
-                                <PricingSection />
                                 <FaqSection />
                             </main>
                         </>
