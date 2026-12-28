@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource/inter": "^5.3.2",
+    "@fontsource/inter": "^6.0.0",
     "dompurify": "^3.5.2",
     "i18next": "^27.2.16",
     "i18next-browser-languagedetector": "^8.3.2",
