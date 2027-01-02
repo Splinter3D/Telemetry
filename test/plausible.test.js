@@ -21,6 +21,28 @@ test("the viewer's samples are kept", () => {
     assert.equal(kept(withSample(validReport(), { operation })), 1, operation);
 });
 
+test('the samples of splitting, editing, printing and the workshop are kept', () => {
+  for (const operation of [
+    'model.edit',
+    'model.edit.large',
+    'model.export.parts',
+    'model.export_print',
+    'model.guide',
+    'model.paint',
+    'model.scale',
+    'model.section',
+    'model.section.large',
+    'model.slice',
+    'model.strain',
+    'model.union',
+    'model.union.large',
+    'viewer.bounds',
+    'viewer.footprint',
+    'viewer.workshop',
+  ])
+    assert.equal(kept(withSample(validReport(), { operation })), 1, operation);
+});
+
 const implausible = {
   'an operation the app does not measure': { operation: 'made.up' },
   'a time more than a day ahead': { at: new Date(Date.now() + 2 * 86_400_000).toISOString() },
