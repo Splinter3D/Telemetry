@@ -16,14 +16,30 @@
  */
 export const KNOWN_OPERATIONS = new Set([
   'model.convert',
+  'model.edit',
+  'model.edit.large',
   'model.export',
+  'model.export.parts',
+  'model.export_print',
+  'model.guide',
   'model.import',
   'model.import.large',
+  'model.paint',
   'model.precision',
+  'model.scale',
+  'model.section',
+  'model.section.large',
   'model.shown',
+  'model.slice',
+  'model.strain',
+  'model.union',
+  'model.union.large',
+  'viewer.bounds',
   'viewer.display',
   'viewer.display.prepare',
+  'viewer.footprint',
   'viewer.pick_index',
+  'viewer.workshop',
 ]);
 
 /** Samples older than this many months are deleted (see store.purgeOlderThan): none older is taken in. */
